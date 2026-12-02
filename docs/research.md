@@ -8,7 +8,7 @@ The standard cycle is 500 ms of visual presentation followed by a blank field. T
 
 The 3×3 field uses eight peripheral positions with a central fixation mark. Other field sizes use every cell. The visual marker is circular. Audio uses eight English consonants: B, F, H, J, M, Q, R, W.
 
-The application offers individual rounds, visual-only and audio-only modes, custom fields, custom stimulus intervals, optional live feedback and manually accepted level recommendations. It does not impose the 20-block daily schedule from the 2008 study. These are intentional application-level departures from that protocol.
+The application offers individual rounds, the single-channel Visual and Audio modes, custom fields, custom stimulus intervals, optional live feedback and manually accepted level recommendations. It does not impose the 20-block daily schedule from the 2008 study. These are intentional application-level departures from that protocol.
 
 For each channel, the score is 100 × (hits / targets − false alarms / non-targets). Dual scores average both channels. The final score is floored at zero. Mean hit reaction time includes only first valid responses on target trials. No hits produces a null time, displayed as a dash. Warm-up trials are excluded. No-response and all-response strategies both score zero.
 

@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
-import { GRID_SIZES, LETTERS, MAX_N, MIN_N, TRIAL_MS_OPTIONS, type Channel, type Letter, type SessionConfig } from '../game/config'
+import { activeChannels, GRID_SIZES, LETTERS, MAX_N, MIN_N, TRIAL_MS_OPTIONS, type Channel, type Letter, type SessionConfig } from '../game/config'
 import type { Messages } from '../i18n'
 
 interface SessionSettingsProps {
@@ -86,6 +86,8 @@ function PracticeChooser({ locked, onPractice, t, n }: Pick<SessionSettingsProps
 }
 
 export function SessionSettings({ config, locked, onChange, onTestSound, onPractice, feedback, t }: SessionSettingsProps) {
+  const modeHintId = useId()
+  const channels = activeChannels(config.mode)
   const intervalIndex = TRIAL_MS_OPTIONS.indexOf(config.trialMs)
   const previousInterval = TRIAL_MS_OPTIONS[intervalIndex - 1]
   const nextInterval = TRIAL_MS_OPTIONS[intervalIndex + 1]
@@ -93,15 +95,22 @@ export function SessionSettings({ config, locked, onChange, onTestSound, onPract
 
   return (
     <>
-      <label className="select-label">
-        {t.exercise}
-        <select disabled={locked} value={config.mode}
-          onChange={event => onChange({ ...config, mode: event.currentTarget.value as SessionConfig['mode'] })}>
-          <option value="visual">{t.visual}</option>
-          <option value="audio">{t.audioOnly}</option>
-          <option value="dual">{t.dual}</option>
-        </select>
-      </label>
+      <fieldset disabled={locked} aria-describedby={modeHintId}>
+        <legend>{t.exercise}</legend>
+        <div className="mode-choices">
+          {(['visual', 'audio'] as const).map(channel => {
+            const other = channel === 'visual' ? 'audio' : 'visual'
+            return (
+              <label className="check-label" key={channel}>
+                <input type="checkbox" checked={channels.includes(channel)} disabled={config.mode === channel}
+                  onChange={event => onChange({ ...config, mode: event.currentTarget.checked ? 'dual' : other })} />
+                <span>{channel === 'visual' ? t.visual : t.audioMode}</span>
+              </label>
+            )
+          })}
+        </div>
+        <p className="mode-hint" id={modeHintId}>{t.channelHint}</p>
+      </fieldset>
 
       <fieldset disabled={locked}>
         <legend>{t.lookBack}</legend>

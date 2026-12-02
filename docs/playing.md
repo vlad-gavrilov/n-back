@@ -2,9 +2,11 @@
 
 ## Set up a round
 
-Choose Visual to match positions, Audio only to match spoken letters, or Dual to track both. The Audio only field shows a stationary center mark. Set N from 1 to 9, choose a field from 2×2 to 6×6 and pick a trial interval from 1 to 6 seconds. With live feedback off, the game confirms each response with **Registered** and shows the score at the end. For the scoring formula and how the game recommends the next level, see [Exercise parameters and research](research.md).
+Under **Exercise**, check **Visual** to match positions or **Audio** to match spoken letters. Check both for Dual. At least one channel must stay checked, so enable the other channel first when switching between single-channel modes. In Audio mode, the field shows a stationary center mark.
 
-On desktop, settings sit to the left of the field. Open **Session settings** beside the heading on screens up to 864 px wide or in landscape windows up to 560 px tall. During a round, progress and **Stop** share the row above the field. After warm-up, the single response button spans the field in Visual and Audio only. In Dual mode, **Position** and **Audio** share the row equally. In landscape windows 350 px tall or shorter, the response buttons move beside the field so you can play without scrolling.
+Set N from 1 to 9, choose a field from 2×2 to 6×6 and pick a trial interval from 1 to 6 seconds. With live feedback off, the game confirms each response with **Registered** and shows the score at the end. For the scoring formula and how the game recommends the next level, see [Exercise parameters and research](research.md).
+
+On desktop, settings sit to the left of the field. Open **Session settings** beside the heading on screens up to 864 px wide or in landscape windows up to 560 px tall. During a round, progress and **Stop** share the row above the field. After warm-up, the single response button spans the field in Visual and Audio. In Dual mode, **Position** and **Audio** share the row equally. In landscape windows 350 px tall or shorter, the response buttons move beside the field so you can play without scrolling.
 
 ## Practice near repeats
 
@@ -16,7 +18,7 @@ If you press on a near repeat during a regular round, that channel’s result ex
 
 ## Keyboard and touch
 
-Press **Space** in either single-channel mode. **F** also answers in Visual, and **J** also answers in Audio only. In Dual, press **F** for a position match, **J** for a letter match, or both. On touchscreens, use the **Position** and **Audio** buttons.
+Press **Space** in either single-channel mode. **F** also answers in Visual, and **J** also answers in Audio. In Dual, press **F** for a position match, **J** for a letter match, or both. On touchscreens, use the **Position** and **Audio** buttons.
 
 Shortcuts work while the round is active. On a Russian keyboard, F and J are the physical keys marked А and О. If the browser omits the physical key code, the game recognizes the corresponding Latin and Cyrillic letters.
 
@@ -24,11 +26,11 @@ Space on a focused link still answers a single-channel trial. Enter follows the 
 
 ## Sound and interruptions
 
-In Audio only and Dual settings, **Test sound** plays one letter. Open **Hear the letters** to hear any of the eight recordings. Choosing another letter replaces the previous sample. A success message appears when playback finishes. If the sample fails, **Try again** replays it with settings still open. You can also switch to Visual. If you close mobile settings while the sample is loading, the test continues and its status moves to the main screen. Retrying a failed round start closes settings and prepares that round.
+When **Audio** is checked, **Test sound** plays one letter. Open **Hear the letters** to hear any of the eight recordings. Choosing another letter replaces the previous sample. A success message appears when playback finishes. If the sample fails, **Try again** replays it with settings still open. You can also switch to Visual. If you close mobile settings while the sample is loading, the test continues and its status moves to the main screen. Retrying a failed round start closes settings and prepares that round.
 
-Switching away from the page, rotating the screen or a timing interruption ends the round without a score. Losing sound also ends an Audio only or Dual round. The interruption card explains what happened. Choose **Start fresh** when you are ready for a new round.
+Switching away from the page, rotating the screen or a timing interruption ends the round without a score. Losing sound also ends an Audio or Dual round. The interruption card explains what happened. Choose **Start fresh** when you are ready for a new round.
 
-From a Dual result, **Practice audio only** starts a fresh auditory round at the level just played. From an Audio only result or interruption, **Play Dual** starts a fresh Dual round. Both actions keep the interval, field size and feedback setting. Use **Continue** to accept a suggested level.
+From a Dual result, **Practice audio** starts a fresh auditory round at the level just played. From an Audio result or interruption, **Play Dual** starts a fresh Dual round. Both actions keep the interval, field size and feedback setting. Use **Continue** to accept a suggested level.
 
 After a completed round, **Adjust session** opens settings on any screen. The result stays available until a game parameter changes. Result actions are disabled while the next round is being prepared. Open dialogs hold the background in place and restore the previous scroll position and focus when closed. Clicking the panel or its padding keeps the dialog open.
 

@@ -5,7 +5,7 @@ import { generateTrials, isTarget, seededRandom } from '../../src/game/sequence'
 test('a real near-repeat error opens audio practice and returns to the same Dual result and recommendation', async ({ page }) => {
   await freezeClock(page)
   await page.goto('/')
-  await page.getByRole('combobox', { name: 'Exercise', exact: true }).selectOption('dual')
+  await page.getByRole('checkbox', { name: 'Audio', exact: true }).check()
   await page.getByRole('button', { name: 'Increase N' }).click()
   await page.getByRole('button', { name: 'Decrease interval' }).click()
 
@@ -57,7 +57,7 @@ test('a real near-repeat error opens audio practice and returns to the same Dual
   await expect(recommendation).toBeVisible()
   expect(await result.innerText()).toBe(originalResult)
 
-  await result.getByRole('button', { name: 'Practice audio only', exact: true }).click()
+  await result.getByRole('button', { name: 'Practice audio', exact: true }).click()
   await expect(mode).toHaveText('Audio / 3-back')
   await expect(page.getByRole('heading', { name: 'Get ready' })).toBeVisible()
   await page.clock.runFor(3000 + trials.length * config.trialMs)

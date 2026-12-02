@@ -22,8 +22,8 @@ export const ru: Messages = {
 
   exercise: 'Режим',
   visual: 'Визуальный',
-  audioOnly: 'Только звук',
-  dual: 'Двойной',
+  audioMode: 'Аудио',
+  channelHint: 'Выберите один или оба канала.',
   lookBack: 'На сколько шагов назад',
   decrease: 'Уменьшить N',
   increase: 'Увеличить N',
@@ -66,7 +66,7 @@ export const ru: Messages = {
   complete: 'Раунд завершен',
   interrupted: 'Раунд прерван',
   theme: theme => `Включить ${theme === 'dark' ? 'темную' : 'светлую'} тему`,
-  modeLabel: (mode, n) => `${({ visual: 'Позиция', audio: 'Звук', dual: 'Позиция + звук' })[mode]} / N = ${n}`,
+  modeLabel: (mode, n) => `${({ visual: 'Позиция', audio: 'Аудио', dual: 'Позиция + звук' })[mode]} / N = ${n}`,
 
   useVisual: 'Выбрать визуальный режим',
   score: 'Результат раунда',

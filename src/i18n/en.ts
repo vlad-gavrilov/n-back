@@ -21,8 +21,8 @@ export const en = {
 
   exercise: 'Exercise',
   visual: 'Visual',
-  audioOnly: 'Audio only',
-  dual: 'Dual',
+  audioMode: 'Audio',
+  channelHint: 'Choose one or both channels.',
   lookBack: 'Look back',
   decrease: 'Decrease N',
   increase: 'Increase N',
@@ -90,7 +90,7 @@ export const en = {
 
   continueAt: (n: number) => `Continue at ${n}-back`,
   repeat: (n: number) => `Repeat ${n}-back`,
-  practiceAudio: 'Practice audio only',
+  practiceAudio: 'Practice audio',
   playDual: 'Play Dual',
   adjust: 'Adjust session',
   gameControls: 'Game controls. Space to respond in single-channel modes. F for position and J for audio in Dual.',
@@ -134,7 +134,7 @@ export const en = {
   lessonTitle1: 'Two streams. Two decisions.',
   lessonTitle2: 'Let non-matches pass.',
   lessonText0: 'In 2-back, compare the current position with the position two steps earlier. The item just before it is not the one you are looking for.',
-  lessonText1: 'In Dual, press F for a matching position and J for a matching letter. Press both if both match. In Visual or Audio only, use Space. F also works for position and J for audio in those modes, on any keyboard layout.',
+  lessonText1: 'In Dual, press F for a matching position and J for a matching letter. Press both if both match. With one channel selected, use Space. F also works for position and J for audio in those modes, on any keyboard layout.',
   lessonText2: (ms: number) => `Press only when there is a match. The first N items are a warm-up: just watch and listen. Then you have ${SCORED_TRIALS} trials, with ${format.seconds(ms)} for each answer.`,
   example: 'Example: top left, bottom right, top left. The third position matches the first.',
   exampleStep: (i: number) => `Step ${i}`,

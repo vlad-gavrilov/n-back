@@ -42,16 +42,43 @@ for (const width of [865, 320]) {
       await expect(toggle).toHaveAttribute('aria-expanded', 'false')
       await expect(choices.first()).toBeHidden()
 
-      const mode = settings.getByRole('combobox', { name: locale === 'ru' ? 'Режим' : 'Exercise' })
-      await expect(mode).toBeVisible()
-      await expect(mode.getByRole('option')).toHaveCount(3)
-      const select = (await mode.boundingBox())!
-      expect(Math.abs(select.x - rail.x)).toBeLessThanOrEqual(1)
-      expect(Math.abs(select.width - rail.width)).toBeLessThanOrEqual(1)
-      for (const value of ['audio', 'dual', 'visual']) {
-        await mode.selectOption(value)
-        await expect(mode).toHaveValue(value)
+      const mode = settings.getByRole('group', { name: locale === 'ru' ? 'Режим' : 'Exercise', exact: true })
+      await expect(mode).toHaveAccessibleDescription(/\S/)
+      const visual = mode.getByRole('checkbox', { name: locale === 'ru' ? 'Визуальный' : 'Visual', exact: true })
+      const audio = mode.getByRole('checkbox', { name: locale === 'ru' ? 'Аудио' : 'Audio', exact: true })
+      const field = settings.getByRole('combobox', { name: locale === 'ru' ? 'Размер поля' : 'Field size' })
+      const soundTest = settings.getByRole('button', { name: locale === 'ru' ? 'Проверить звук' : 'Test sound' })
+      const rows = mode.locator('label')
+      await expect(rows).toHaveCount(2)
+      const [top, bottom] = await rows.evaluateAll(labels => labels.map(label => label.getBoundingClientRect().toJSON()))
+      for (const box of [top, bottom]) {
+        // The rows sit inside a 1px border; Firefox reports fractional viewport coordinates.
+        expect(Math.abs(box.x - rail.x)).toBeLessThan(1.01)
+        expect(Math.abs(box.right - rail.x - rail.width)).toBeLessThan(1.01)
+        expect(box.height).toBeGreaterThanOrEqual(44)
       }
+      expect(bottom.y).toBeGreaterThanOrEqual(top.bottom)
+
+      await expect(visual).toBeChecked()
+      await expect(visual).toBeDisabled()
+      await expect(audio).not.toBeChecked()
+      await audio.press('Space')
+      await expect(audio).toBeChecked()
+      await expect(visual).toBeEnabled()
+      await expect(field).toBeVisible()
+      await expect(soundTest).toBeVisible()
+
+      await rows.first().click({ position: { x: top.width - 8, y: top.height / 2 } })
+      await expect(visual).not.toBeChecked()
+      await expect(audio).toBeChecked()
+      await expect(audio).toBeDisabled()
+      await expect(field).toBeHidden()
+      await visual.check()
+      await audio.uncheck()
+      await expect(visual).toBeChecked()
+      await expect(visual).toBeDisabled()
+      await expect(field).toBeVisible()
+      await expect(soundTest).toBeHidden()
     })
   }
 }

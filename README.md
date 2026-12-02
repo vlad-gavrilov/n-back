@@ -1,6 +1,6 @@
 # N-back
 
-A browser-based working memory exercise with Visual, Audio only and Dual modes and an English or Russian interface. Built with React, TypeScript and Vite. Rounds run locally. The app stores only your theme and language preferences.
+A browser-based working memory exercise with Visual, Audio and Dual modes and an English or Russian interface. Built with React, TypeScript and Vite. Rounds run locally. The app stores only your theme and language preferences.
 
 ## How to play
 
@@ -9,7 +9,7 @@ Respond when the current position or spoken letter matches the one exactly **N s
 | Mode | Position match | Letter match |
 | --- | --- | --- |
 | Visual | Space | — |
-| Audio only | — | Space |
+| Audio | — | Space |
 | Dual | F | J |
 
 In Dual mode, press both keys if both match. On a touchscreen, tap the corresponding buttons.

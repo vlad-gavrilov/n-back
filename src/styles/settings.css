@@ -101,6 +101,49 @@
   margin-top: 5px;
 }
 
+.mode-choices {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.mode-choices label {
+  align-items: center;
+  padding-inline: 12px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mode-choices label + label {
+  border-top: 1px solid var(--line);
+}
+
+.mode-choices label:has(input:disabled) {
+  cursor: default;
+}
+
+.mode-choices label:has(input:checked) {
+  color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mode-choices label:has(input:enabled):hover {
+    background: var(--field);
+  }
+}
+
+.mode-choices label:has(input:enabled):active {
+  background: var(--accent-soft);
+}
+
+.mode-hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
 .settings-note {
   border-top: 1px solid var(--line);
   margin-top: 16px;

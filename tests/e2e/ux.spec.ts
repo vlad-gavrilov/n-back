@@ -6,7 +6,7 @@ async function dualSettings(page: Page) {
   await page.setViewportSize({ width: 430, height: 932 })
   await page.goto('/')
   await page.getByRole('button', { name: 'Session settings' }).click()
-  await page.getByRole('dialog').getByRole('combobox', { name: 'Exercise', exact: true }).selectOption('dual')
+  await page.getByRole('dialog').getByRole('checkbox', { name: 'Audio', exact: true }).check()
   return page.getByRole('dialog')
 }
 
@@ -18,7 +18,7 @@ for (const width of [1024, 320]) test(`Russian sound check stays on one line wit
   const t = dictionaries.ru
   const settings = width === 320 ? page.getByRole('dialog') : page.locator('aside.settings')
   if (width === 320) await page.getByRole('button', { name: t.sessionSettings }).click()
-  await settings.getByRole('combobox', { name: t.exercise, exact: true }).selectOption('dual')
+  await settings.getByRole('checkbox', { name: 'Аудио', exact: true }).check()
   const button = settings.getByRole('button', { name: t.testSound, exact: true })
   await button.scrollIntoViewIfNeeded()
   await page.evaluate(() => document.fonts.ready)
@@ -105,7 +105,8 @@ test('sound test timeout is visible, translates and offers visual mode', async (
     await dialog.getByRole('button', { name: 'Русский', exact: true }).click()
     await expect(dialog.getByRole('alert')).toContainText('Истекло время подготовки звука')
     await dialog.getByRole('button', { name: 'Выбрать визуальный режим' }).click()
-    await expect(dialog.getByRole('combobox', { name: 'Режим', exact: true })).toHaveValue('visual')
+    await expect(dialog.getByRole('checkbox', { name: 'Визуальный', exact: true })).toBeChecked()
+    await expect(dialog.getByRole('checkbox', { name: 'Аудио', exact: true })).not.toBeChecked()
     await expect(dialog.getByRole('alert')).toHaveCount(0)
   } finally { release() }
 })
@@ -113,7 +114,7 @@ test('sound test timeout is visible, translates and offers visual mode', async (
 test('F/J select their own channel after Tab onto either response button', async ({ page, browserName }) => {
   await page.clock.install()
   await page.goto('/')
-  await page.getByRole('combobox', { name: 'Exercise', exact: true }).selectOption('dual')
+  await page.getByRole('checkbox', { name: 'Audio', exact: true }).check()
   await page.getByRole('button', { name: 'Begin session', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Get ready', exact: true })).toBeVisible()
   await page.clock.runFor(9000)
@@ -170,7 +171,7 @@ for (const mobile of [false, true]) test(`adjust settings preserves results unti
   await page.getByRole('button', { name: 'Adjust session', exact: true }).click()
   const settings = page.getByRole('dialog')
   await expect(settings).toBeVisible()
-  await settings.getByRole('combobox', { name: 'Exercise', exact: true }).selectOption('visual')
+  await settings.getByRole('combobox', { name: 'Field size', exact: true }).selectOption('3')
   await settings.getByRole('button', { name: 'Close dialog' }).click()
   await expect(score).toHaveText(result!)
   await page.getByRole('button', { name: /Switch to .* theme/ }).click()

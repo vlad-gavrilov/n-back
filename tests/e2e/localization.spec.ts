@@ -80,14 +80,15 @@ test('language changes preserve tutorial step, settings and round results', asyn
 test('audio preparation blocks language changes and existing errors translate', async ({ page }) => {
   let release!: () => void; const pending = new Promise<void>(resolve => { release = resolve })
   await page.route('**/audio/*.wav*', async route => { await pending; await route.abort() })
-  await page.goto('/'); await page.getByRole('combobox', { name: 'Exercise', exact: true }).selectOption('dual')
+  await page.goto('/'); await page.getByRole('checkbox', { name: 'Audio', exact: true }).check()
   await page.getByRole('button', { name: 'Begin session' }).click()
   await expect(page.getByRole('button', { name: 'Русский', exact: true })).toBeDisabled()
   release(); await expect(page.getByRole('alert')).toContainText('Sounds could not be loaded')
   await page.getByRole('button', { name: 'Русский', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('Не удалось загрузить звуки')
   await page.getByRole('button', { name: 'Выбрать визуальный режим' }).click()
-  await expect(page.getByRole('combobox', { name: 'Режим', exact: true })).toHaveValue('visual')
+  await expect(page.getByRole('checkbox', { name: 'Визуальный', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Аудио', exact: true })).not.toBeChecked()
 })
 for (const blocked of [false,true]) test(`locale storage fallback (blocked=${blocked})`, async ({ page }) => {
   await page.addInitScript(blocked => {

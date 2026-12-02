@@ -38,7 +38,7 @@ export function GameBoard({ config, view, boardRef, onAnswer, t, children }: Gam
     <div className="game-region" role="group" ref={boardRef} tabIndex={-1} aria-label={t.gameControls}
       onKeyDown={observing && mode !== 'dual' ? preventEarlySpaceScroll : undefined}>
       <div className="field-frame">
-        <div className="field" style={{ '--grid': audioOnly ? 1 : gridSize } as CSSProperties} aria-label={audioOnly ? t.audioOnly : t.field(gridSize)}>
+        <div className="field" style={{ '--grid': audioOnly ? 1 : gridSize } as CSSProperties} aria-label={audioOnly ? t.audioMode : t.field(gridSize)}>
           {audioOnly ? (
             <div className="field-cell fixation" aria-hidden="true"><span /></div>
           ) : Array.from({ length: gridSize ** 2 }, (_, index) => {

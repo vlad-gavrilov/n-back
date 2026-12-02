@@ -9,7 +9,7 @@ type TestAudioWindow = {
 async function startRound(page: Page, mode: 'visual' | 'dual') {
   await freezeClock(page)
   await page.goto('/')
-  if (mode === 'dual') await page.getByRole('combobox', { name: 'Exercise', exact: true }).selectOption('dual')
+  if (mode === 'dual') await page.getByRole('checkbox', { name: 'Audio', exact: true }).check()
   await page.getByRole('button', { name: 'Begin session', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Get ready', exact: true })).toBeVisible()
   await page.clock.runFor(9000)
@@ -103,7 +103,7 @@ test('retrying a failed mobile Dual session closes settings before preparation a
   await page.goto('/')
   await page.getByRole('button', { name: 'Session settings', exact: true }).click()
   const settings = page.getByRole('dialog')
-  await settings.getByRole('combobox', { name: 'Exercise', exact: true }).selectOption('dual')
+  await settings.getByRole('checkbox', { name: 'Audio', exact: true }).check()
   await settings.getByRole('button', { name: 'Close dialog', exact: true }).click()
   await page.getByRole('button', { name: 'Begin session', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('Sounds could not be loaded')
@@ -240,7 +240,7 @@ test('queued key and touch answers count for the trial during which they were pr
 for (const phase of ['countdown', 'running']) test(`a queued event from the closed Dual context does not interrupt a Visual ${phase}`, async ({ page }) => {
   await freezeClock(page)
   await page.goto('/')
-  await page.getByRole('combobox', { name: 'Exercise', exact: true }).selectOption('dual')
+  await page.getByRole('checkbox', { name: 'Audio', exact: true }).check()
   await page.getByRole('button', { name: 'Test sound', exact: true }).click()
   await expect.poll(() => page.evaluate(() => (window as unknown as TestAudioWindow).__testAudioContext.startedSamples)).toBe(1)
   await page.clock.runFor(100)
@@ -249,7 +249,7 @@ for (const phase of ['countdown', 'running']) test(`a queued event from the clos
     const context = (window as unknown as TestAudioWindow).__testAudioContext
     return context.onstatechange!.bind(context)
   })
-  await page.getByRole('combobox', { name: 'Exercise', exact: true }).selectOption('visual')
+  await page.getByRole('checkbox', { name: 'Audio', exact: true }).uncheck()
   await expect.poll(() => page.evaluate(() => (window as unknown as TestAudioWindow).__testAudioContext.state)).toBe('closed')
   await page.getByRole('button', { name: 'Begin session', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Get ready', exact: true })).toBeVisible()
