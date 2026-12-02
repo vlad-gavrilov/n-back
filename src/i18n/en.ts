@@ -1,4 +1,4 @@
-import { SCORED_TRIALS, type SessionConfig } from '../game/config'
+import { SCORED_TRIALS, type Channel, type SessionConfig } from '../game/config'
 import { createFormatters } from './formatters'
 
 const format = createFormatters('en', {
@@ -77,6 +77,15 @@ export const en = {
   hitRate: 'Hit rate',
   falseAlarmRate: 'False alarm rate',
   meanReaction: 'Mean hit reaction',
+  gridCell: (row: number, column: number) => `row ${row}, column ${column}`,
+  explainRepeat: (channel: Channel, trial: number, value: string, lags: number[], n: number, target: string) => {
+    const distance = lags.join(' and ') + format.stepUnit(lags[lags.length - 1])
+    return channel === 'audio'
+      ? `Trial ${trial}. You marked a match on ${value}. You heard it ${distance} back. The letter exactly ${n}${format.stepUnit(n)} back was ${target}.`
+      : `Trial ${trial}. You marked a match at ${value}. That cell lit up ${distance} back. Exactly ${n}${format.stepUnit(n)} back, the cue was at ${target}.`
+  },
+  practicePositionRepeats: 'Practice position repeats',
+  practiceLetterRepeats: 'Practice letter repeats',
 
   continueAt: (n: number) => `Continue at ${n}-back`,
   repeat: (n: number) => `Repeat ${n}-back`,

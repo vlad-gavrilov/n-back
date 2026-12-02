@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react'
-import type { SessionConfig } from '../game/config'
+import { activeChannels, type Channel, type SessionConfig } from '../game/config'
 import type { ChannelResult, SessionResult } from '../game/scoring'
 import type { InterruptionReason } from '../game/session'
 import type { Messages } from '../i18n'
@@ -10,11 +10,21 @@ interface RoundResultProps {
   busy: boolean
   switchAction?: ReactNode
   onStart: (n?: number) => void
+  onPractice: (channel: Channel) => void
   onAdjust: (opener: HTMLButtonElement) => void
   t: Messages
 }
 
-function ChannelStats({ label, result, t }: { label: string; result: ChannelResult; t: Messages }) {
+interface ChannelStatsProps extends Pick<RoundResultProps, 'config' | 'busy' | 'onPractice' | 't'> {
+  channel: Channel
+  result: ChannelResult
+}
+
+function ChannelStats({ channel, config, result, busy, onPractice, t }: ChannelStatsProps) {
+  const error = result.repeats.firstError
+  const cue = (value: number | string) => typeof value === 'number'
+    ? t.gridCell(Math.floor(value / config.gridSize) + 1, value % config.gridSize + 1)
+    : value
   const stats = [
     [t.hits, t.number(result.hits)],
     [t.misses, t.number(result.misses)],
@@ -26,7 +36,7 @@ function ChannelStats({ label, result, t }: { label: string; result: ChannelResu
 
   return (
     <section className="channel-stats">
-      <h3>{label}</h3>
+      <h3>{channel === 'visual' ? t.position : t.audio}</h3>
       <dl>
         {stats.map(([term, value]) => (
           <div key={term}>
@@ -35,11 +45,19 @@ function ChannelStats({ label, result, t }: { label: string; result: ChannelResu
           </div>
         ))}
       </dl>
+      {error && (
+        <div className="repeat-explanation">
+          <p>{t.explainRepeat(channel, error.trial - config.n + 1, cue(error.value), error.lags, config.n, cue(error.targetValue))}</p>
+          <button className="text-button" disabled={busy} onClick={() => onPractice(channel)}>
+            {channel === 'visual' ? t.practicePositionRepeats : t.practiceLetterRepeats}
+          </button>
+        </div>
+      )}
     </section>
   )
 }
 
-export function RoundResult({ config, result, busy, switchAction, onStart, onAdjust, t }: RoundResultProps) {
+export function RoundResult({ config, result, busy, switchAction, onStart, onPractice, onAdjust, t }: RoundResultProps) {
   return (
     <div className="results" aria-live="polite">
       <div className="score-banner">
@@ -48,8 +66,10 @@ export function RoundResult({ config, result, busy, switchAction, onStart, onAdj
         <p>{t.scoreHint}</p>
       </div>
       <div className="stats-grid">
-        {result.visual && <ChannelStats label={t.position} result={result.visual} t={t} />}
-        {result.audio && <ChannelStats label={t.audio} result={result.audio} t={t} />}
+        {activeChannels(config.mode).map(channel => (
+          <ChannelStats key={channel} channel={channel} result={result[channel]!} config={config}
+            busy={busy} onPractice={onPractice} t={t} />
+        ))}
       </div>
       <div className="result-actions">
         <button className="primary-button" disabled={busy} onClick={() => onStart(result.nextN)}>

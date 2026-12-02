@@ -78,6 +78,15 @@ export const ru: Messages = {
   hitRate: 'Доля попаданий',
   falseAlarmRate: 'Доля лишних нажатий',
   meanReaction: 'Время реакции при попадании',
+  gridCell: (row, column) => `строка ${row}, столбец ${column}`,
+  explainRepeat: (channel, trial, value, lags, n, target) => {
+    const distance = lags.join(' и ') + format.stepUnit(lags[lags.length - 1])
+    return channel === 'audio'
+      ? `Показ ${trial}. Вы отметили совпадение на букве ${value}. Она звучала ${distance} назад. Ровно ${n}${format.stepUnit(n)} назад звучала ${target}.`
+      : `Показ ${trial}. Вы отметили совпадение в клетке (${value}). Эта клетка загоралась ${distance} назад. Ровно ${n}${format.stepUnit(n)} назад загорелась другая клетка (${target}).`
+  },
+  practicePositionRepeats: 'Тренировать повторы позиций',
+  practiceLetterRepeats: 'Тренировать повторы букв',
 
   continueAt: n => `Продолжить с N = ${n}`,
   repeat: n => `Повторить с N = ${n}`,

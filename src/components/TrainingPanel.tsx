@@ -57,7 +57,8 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, onR
       if (practice) {
         return <PracticeResult repeats={view.result[practice]!.repeats} busy={busy} onRepeat={controller.repeatPractice} back={back} t={t} />
       }
-      return <RoundResult config={config} result={view.result} busy={busy} switchAction={switchAction} onStart={controller.start} onAdjust={openSettings} t={t} />
+      return <RoundResult config={config} result={view.result} busy={busy} switchAction={switchAction}
+        onStart={controller.start} onPractice={controller.startPractice} onAdjust={openSettings} t={t} />
     }
     if (view.phase === 'interrupted') {
       return <InterruptionCard reason={view.reason} headingRef={interruptionHeading} busy={busy}

@@ -12,6 +12,8 @@ Open **Practice near repeats** in settings and choose **Practice positions** or 
 
 The drill uses your current N, interval and feedback setting. Position practice also uses your field size. Respond with the usual single-channel keys or the onscreen button. After 20 scored trials, the result shows exact matches hit and false alarms on near repeats, each out of the opportunities presented. **Repeat drill** starts a fresh sequence at the same level. **Back to session** restores your settings and any previous round result.
 
+If you press on a near repeat during a regular round, that channel’s result explains the first such response. It shows the trial number, the repeated letter or cell, which neighboring distances matched, and the actual cue N steps back. **Practice position repeats** or **Practice letter repeats** opens the corresponding drill at the level you just played. **Back to session** restores that result and its suggested level.
+
 ## Keyboard and touch
 
 Press **Space** in either single-channel mode. **F** also answers in Visual, and **J** also answers in Audio only. In Dual, press **F** for a position match, **J** for a letter match, or both. On touchscreens, use the **Position** and **Audio** buttons.

@@ -156,6 +156,21 @@ dd {
   font-weight: 600;
 }
 
+.repeat-explanation {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.repeat-explanation p {
+  margin: 0;
+}
+
+.repeat-explanation .text-button {
+  min-height: 44px;
+  text-align: start;
+}
+
 .result-actions {
   display: flex;
   gap: 12px;
