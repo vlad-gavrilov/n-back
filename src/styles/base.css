@@ -222,7 +222,7 @@ nav button {
 
 .workspace {
   display: grid;
-  grid-template-columns: 240px minmax(0,1fr);
-  gap: clamp(24px,4vw,64px);
+  grid-template-columns: 256px minmax(0,1fr);
+  column-gap: calc(clamp(24px, 4vw, 64px) - 16px);
   padding-block: var(--desktop-spacing);
 }

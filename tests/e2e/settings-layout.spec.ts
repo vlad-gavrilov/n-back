@@ -74,6 +74,13 @@ for (const width of [865, 320]) {
       await expect(visual).toHaveAttribute('aria-pressed', 'true')
       await expect(field).toBeVisible()
       await expect(soundTest).toBeVisible()
+      const soundButton = await soundTest.evaluate(button => {
+        const label = document.createRange()
+        label.selectNodeContents(button)
+        return { width: button.getBoundingClientRect().width, lines: label.getClientRects().length }
+      })
+      expect(Math.abs(soundButton.width - first.width), 'practice and sound share a column edge').toBeLessThanOrEqual(1)
+      expect(soundButton.lines, 'sound action label fits on one line').toBe(1)
 
       await visual.click({ position: { x: top.width - 8, y: top.height / 2 } })
       await expect(visual).toHaveAttribute('aria-pressed', 'false')

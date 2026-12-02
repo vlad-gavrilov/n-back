@@ -314,11 +314,12 @@ dialog::backdrop {
 .sound-check {
   display: grid;
   grid-template-rows: auto minmax(1lh,auto);
+  row-gap: var(--sound-feedback-gap);
 }
 
 .sound-actions {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -327,7 +328,7 @@ dialog::backdrop {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 6px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
@@ -344,8 +345,8 @@ dialog::backdrop {
 .letter-samples:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin-block: 4px 8px;
+  gap: 8px;
+  margin-block-start: 12px;
 }
 
 .letter-samples button {

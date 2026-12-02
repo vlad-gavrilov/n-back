@@ -119,6 +119,11 @@
     --gutter: 16px;
   }
 
+  dialog:has(> .session-settings) {
+    max-width: none;
+    padding-inline: 12px;
+  }
+
   .wordmark {
     font-size: 22px;
   }

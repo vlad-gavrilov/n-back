@@ -1,11 +1,13 @@
 .settings {
   border-right: 1px solid var(--line);
-  padding-right: 30px;
+  padding-right: 24px;
 }
 
 .session-settings {
+  --settings-gap: clamp(12px, 2dvh, 22px);
+  --sound-feedback-gap: 8px;
   display: grid;
-  gap: clamp(12px, 2dvh, 22px);
+  gap: var(--settings-gap);
 }
 
 .session-settings fieldset {
@@ -14,7 +16,7 @@
 
 .settings .session-settings {
   --rail-spacing: calc(var(--desktop-spacing) - 4px);
-  gap: clamp(8px, var(--rail-spacing), 22px);
+  --settings-gap: clamp(8px, var(--rail-spacing), 22px);
 }
 
 .settings .session-settings legend {
@@ -22,10 +24,12 @@
 }
 
 .channel-options {
+  --divider-space: clamp(12px, var(--settings-gap), 16px);
   display: grid;
   align-content: start;
-  gap: 12px;
-  padding-top: 14px;
+  gap: 8px;
+  margin-block-start: calc(var(--divider-space) - var(--settings-gap));
+  padding-block-start: var(--divider-space);
   border-top: 1px solid var(--line);
 }
 
@@ -33,7 +37,7 @@
 .settings .channel-options {
   font-size: 13px;
   line-height: 1.7;
-  grid-template-rows: minmax(44px, auto) minmax(calc(44px + 1lh), auto);
+  grid-template-rows: minmax(44px, auto) minmax(calc(44px + var(--sound-feedback-gap) + 1lh), auto);
 }
 
 .settings .channel-options > :only-child {
@@ -204,7 +208,7 @@ dialog:has(> .session-settings) {
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 0 16px 0 0;
+  padding: 0 12px 0 0;
   text-align: start;
   color: var(--ink);
   font-size: 13px;
@@ -243,10 +247,10 @@ dialog:has(> .session-settings) {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 6px;
+  padding: 8px;
   background: var(--surface);
   color: var(--ink);
   font-size: 13px;
