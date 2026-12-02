@@ -1,4 +1,4 @@
-import { SCORED_TRIALS } from '../game/config'
+import { SCORED_TRIALS, type SessionConfig } from '../game/config'
 import { createFormatters } from './formatters'
 
 const format = createFormatters('en', {
@@ -21,6 +21,7 @@ export const en = {
 
   exercise: 'Exercise',
   visual: 'Visual',
+  audioOnly: 'Audio only',
   dual: 'Dual',
   lookBack: 'Look back',
   decrease: 'Decrease N',
@@ -52,11 +53,11 @@ export const en = {
   complete: 'Round complete',
   interrupted: 'Take your time',
   theme: (theme: 'light' | 'dark') => `Switch to ${theme} theme`,
-  modeLabel: (dual: boolean, n: number) => `${dual ? 'Position + sound' : 'Position'} / ${n}-back`,
+  modeLabel: (mode: SessionConfig['mode'], n: number) => `${({ visual: 'Position', audio: 'Audio', dual: 'Position + sound' })[mode]} / ${n}-back`,
 
   useVisual: 'Use visual mode',
   score: 'Session score',
-  scoreHint: 'Hit rate minus false alarm rate, never below zero. Each channel counts equally.',
+  scoreHint: 'Hit rate minus false alarm rate, with a minimum score of zero. Dual averages both channels.',
   position: 'Position',
   audio: 'Audio',
   hits: 'Hits',
@@ -69,13 +70,14 @@ export const en = {
   continueAt: (n: number) => `Continue at ${n}-back`,
   repeat: (n: number) => `Repeat ${n}-back`,
   adjust: 'Adjust session',
-  gameControls: 'Game controls. Space for position in visual mode. F for position and J for audio in dual mode. These physical keys work anywhere on the active page, in any keyboard layout.',
+  gameControls: 'Game controls. Space to respond in single-channel modes. F for position and J for audio in Dual.',
   field: (n: number) => `${n} by ${n} stimulus field`,
   startFresh: 'Start fresh',
 
   warmupProgress: (i: number, n: number) => `Warm-up ${i} / ${n}`,
   trial: (i: number) => `Trial ${i} of ${SCORED_TRIALS}`,
   settle: 'Focus on the field.',
+  listen: 'Listen to the letters.',
   observe: 'Just observe.',
   notScored: 'This round was not scored.',
   duration: (ms: number) => `${SCORED_TRIALS} trials at ${format.seconds(ms)} each.`,
@@ -89,6 +91,7 @@ export const en = {
   preparing: 'Preparing sound…',
   begin: 'Begin session',
   touchVisual: 'Tap Position for a match.',
+  touchAudio: 'Tap Audio when the letter matches.',
   touchDual: 'Tap Position, Audio, or both when they match.',
 
   footer: 'Make room for a little focus.',
@@ -108,7 +111,7 @@ export const en = {
   lessonTitle1: 'Two streams. Two decisions.',
   lessonTitle2: 'Let non-matches pass.',
   lessonText0: 'In 2-back, compare the current position with the position two steps earlier. The item just before it is not the one you are looking for.',
-  lessonText1: 'In Dual mode, listen to the letters as well. Position and audio can match separately, together, or neither. Use both answer buttons if both match. F answers for position and J for audio. These physical keys work anywhere on the active page, even when the keyboard layout changes.',
+  lessonText1: 'In Dual, press F for a matching position and J for a matching letter. Press both if both match. In Visual or Audio only, use Space. F also works for position and J for audio in those modes, on any keyboard layout.',
   lessonText2: (ms: number) => `Press only when there is a match. The first N items are a warm-up: just watch and listen. Then you have ${SCORED_TRIALS} trials, with ${format.seconds(ms)} for each answer.`,
   example: 'Example: top left, bottom right, top left. The third position matches the first.',
   exampleStep: (i: number) => `Step ${i}`,
@@ -132,7 +135,7 @@ export const en = {
   },
 
   title: 'N-back — a little further back',
-  description: 'Practice visual and dual N-back. A focused, configurable working-memory exercise.',
+  description: 'Practice visual, auditory and dual N-back. A focused, configurable working-memory exercise.',
 
   ...format,
 }

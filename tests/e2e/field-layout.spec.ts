@@ -153,7 +153,7 @@ for (const [width, height] of [[667, 280], [568, 260], [320, 256]]) test(`a 6×6
   await expect(page.locator('.field-cell.lit span')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   for (const label of ['Position', 'Audio']) {
-    const response = page.getByRole('button', { name: new RegExp(`^${label}`) })
+    const response = page.locator('.answers').getByRole('button', { name: new RegExp(`^${label}`) })
     await expect(response).toBeInViewport({ ratio: 1 })
     await response.click()
     await expect(response.locator('small')).toHaveText(/Correct|False alarm/)
@@ -161,7 +161,7 @@ for (const [width, height] of [[667, 280], [568, 260], [320, 256]]) test(`a 6×6
   }
   if (width === 320) {
     const positionFeedback = (await page.getByRole('button', { name: /^Position/ }).locator('small').boundingBox())!
-    const audioButton = (await page.getByRole('button', { name: /^Audio/ }).boundingBox())!
+    const audioButton = (await page.locator('.answers').getByRole('button', { name: /^Audio/ }).boundingBox())!
     expect(audioButton.y - (positionFeedback.y + positionFeedback.height)).toBeGreaterThanOrEqual(8)
   }
 })
@@ -183,7 +183,7 @@ for (const layout of [
   if (compact) await page.getByRole('button', { name: 'Close dialog' }).click()
   await page.evaluate(() => document.fonts.ready)
   const position = page.getByRole('button', { name: /^Position/ })
-  const audio = page.getByRole('button', { name: /^Audio/ })
+  const audio = page.locator('.answers').getByRole('button', { name: /^Audio/ })
   const field = page.locator('.field')
   await expect(position).toBeHidden()
   await page.getByRole('button', { name: 'Begin session' }).click()
@@ -284,7 +284,7 @@ test.describe('touch response feedback', () => {
     await expect(page.locator('.game-region')).toBeFocused()
     await page.clock.runFor(9000)
     const position = page.getByRole('button', { name: /^Position/ })
-    const audio = page.getByRole('button', { name: /^Audio/ })
+    const audio = page.locator('.answers').getByRole('button', { name: /^Audio/ })
     const heading = page.getByRole('heading', { name: 'Trial 1 of 20' })
     const stop = page.getByRole('button', { name: 'Stop round' })
     for (const target of [heading, stop, page.locator('.field'), position, audio]) {

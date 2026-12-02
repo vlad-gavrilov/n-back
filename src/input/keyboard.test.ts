@@ -15,11 +15,16 @@ describe('physical response keys', () => {
     for (const key of ['j', 'J', 'о', 'О']) expect(getResponseChannel({ key, code }, 'dual')).toBe('audio')
     for (const key of ['a', 'v', 'ф', 'м', 'o', 'q', 'Enter', '']) expect(getResponseChannel({ key, code }, 'dual')).toBeNull()
   })
-  it('keeps Visual on Space and Dual on F/J', () => {
+  it('maps Space and the matching channel shortcut in single-channel modes', () => {
     expect(getResponseChannel({ key: ' ', code: 'Space' }, 'visual')).toBe('visual')
     expect(getResponseChannel({ key: ' ', code: '' }, 'visual')).toBe('visual')
     expect(getResponseChannel({ key: ' ', code: 'Space' }, 'dual')).toBeNull()
-    expect(getResponseChannel({ key: 'а', code: 'KeyF' }, 'visual')).toBeNull()
+    expect(getResponseChannel({ key: 'а', code: 'KeyF' }, 'visual')).toBe('visual')
+    expect(getResponseChannel({ key: 'А', code: '' }, 'visual')).toBe('visual')
+    expect(getResponseChannel({ key: ' ', code: 'Space' }, 'audio')).toBe('audio')
+    expect(getResponseChannel({ key: 'о', code: 'KeyJ' }, 'audio')).toBe('audio')
+    expect(getResponseChannel({ key: 'О', code: 'Unidentified' }, 'audio')).toBe('audio')
+    expect(getResponseChannel({ key: 'f', code: 'KeyF' }, 'audio')).toBeNull()
     expect(getResponseChannel({ key: 'о', code: 'KeyJ' }, 'visual')).toBeNull()
   })
 })

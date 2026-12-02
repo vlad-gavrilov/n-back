@@ -63,7 +63,7 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, fee
     <section ref={panel} className="training" data-field-layout={hasField || undefined} aria-label={t.trainer}>
       <div className="training-heading">
         <div>
-          <p className="mode-label">{t.modeLabel(config.mode === 'dual', config.n)}</p>
+          <p className="mode-label">{t.modeLabel(config.mode, config.n)}</p>
           <h1 ref={headingRef} tabIndex={-1} aria-live="polite">{roundTitle(view, config, t)}</h1>
         </div>
         {preparingSession && feedback}

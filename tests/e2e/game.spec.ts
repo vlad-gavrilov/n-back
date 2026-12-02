@@ -177,9 +177,9 @@ test('dual mode accepts both touch channels and ends cleanly on audio interrupti
   await expect(page.getByRole('heading', { name: 'Get ready' })).toBeVisible()
   await page.clock.runFor(9000)
   for (const [name, pointerId] of [['Position', 1], ['Audio', 2]] as const) {
-    await page.getByRole('button', { name: new RegExp(`^${name}`) }).dispatchEvent('pointerdown', { pointerType: 'touch', pointerId, button: 0 })
+    await page.locator('.answers').getByRole('button', { name: new RegExp(`^${name}`) }).dispatchEvent('pointerdown', { pointerType: 'touch', pointerId, button: 0 })
   }
-  for (const name of ['Position', 'Audio']) await expect(page.getByRole('button', { name: new RegExp(`^${name}`) })).toContainText(/Correct|False alarm/)
+  for (const name of ['Position', 'Audio']) await expect(page.locator('.answers').getByRole('button', { name: new RegExp(`^${name}`) })).toContainText(/Correct|False alarm/)
   await page.evaluate(async () => { await (window as unknown as { __testAudioContext: AudioContext }).__testAudioContext.suspend() })
   await expect(page.getByText('This round was not scored.')).toBeVisible()
 })

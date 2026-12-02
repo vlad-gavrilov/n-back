@@ -16,8 +16,10 @@ function hasPhysicalCode(event: Key): boolean {
 
 export function getResponseChannel(event: Key, mode: SessionConfig['mode']): Channel | null {
   const code = hasPhysicalCode(event) ? event.code : fallbackCodes[event.key.toLowerCase()]
-  if (mode === 'visual') return code === 'Space' ? 'visual' : null
-  return code === 'KeyF' ? 'visual' : code === 'KeyJ' ? 'audio' : null
+  if (code === 'Space') return mode === 'dual' ? null : mode
+  if (code === 'KeyF' && mode !== 'audio') return 'visual'
+  if (code === 'KeyJ' && mode !== 'visual') return 'audio'
+  return null
 }
 
 function isActivationKey(event: Key): boolean {

@@ -56,7 +56,7 @@ test('touch and keyboard instructions follow the last input on a tablet', async 
   await expect(page.locator('.game-region')).toBeFocused()
   await page.clock.runFor(9000)
   const position = page.getByRole('button', { name: /^Position/ })
-  const audio = page.getByRole('button', { name: /^Audio/ })
+  const audio = page.locator('.answers').getByRole('button', { name: /^Audio/ })
   await expect(position.getByText('F', { exact: true })).toBeVisible()
   await expect(audio.getByText('J', { exact: true })).toBeVisible()
   await position.tap()

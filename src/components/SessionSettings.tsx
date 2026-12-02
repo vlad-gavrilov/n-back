@@ -69,9 +69,9 @@ export function SessionSettings({ config, locked, onChange, onTestSound, feedbac
       <fieldset disabled={locked}>
         <legend>{t.exercise}</legend>
         <div className="segmented">
-          {(['visual', 'dual'] as const).map(mode => (
+          {(['visual', 'audio', 'dual'] as const).map(mode => (
             <button key={mode} aria-pressed={config.mode === mode} onClick={() => onChange({ ...config, mode })}>
-              {mode === 'visual' ? t.visual : t.dual}
+              {mode === 'audio' ? t.audioOnly : t[mode]}
             </button>
           ))}
         </div>
@@ -89,16 +89,18 @@ export function SessionSettings({ config, locked, onChange, onTestSound, feedbac
         </Stepper>
       </fieldset>
 
-      <label className="select-label">
-        {t.fieldSize}
-        <select
-          disabled={locked}
-          value={config.gridSize}
-          onChange={event => onChange({ ...config, gridSize: Number(event.currentTarget.value) })}
-        >
-          {GRID_SIZES.map(size => <option key={size} value={size}>{size} × {size}</option>)}
-        </select>
-      </label>
+      {config.mode !== 'audio' && (
+        <label className="select-label">
+          {t.fieldSize}
+          <select
+            disabled={locked}
+            value={config.gridSize}
+            onChange={event => onChange({ ...config, gridSize: Number(event.currentTarget.value) })}
+          >
+            {GRID_SIZES.map(size => <option key={size} value={size}>{size} × {size}</option>)}
+          </select>
+        </label>
+      )}
 
       <fieldset disabled={locked}>
         <legend>{t.interval}</legend>
@@ -121,7 +123,7 @@ export function SessionSettings({ config, locked, onChange, onTestSound, feedbac
         />
         <span>{t.liveFeedback}<small>{t.feedbackHint}</small></span>
       </label>
-      {config.mode === 'dual' ? (
+      {config.mode !== 'visual' ? (
         <SoundCheck locked={locked} onTestSound={onTestSound} feedback={feedback} t={t} />
       ) : feedback}
       <div className="settings-note">
