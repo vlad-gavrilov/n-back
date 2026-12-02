@@ -28,7 +28,7 @@ it('reuses Intl formatters when rendering different trial values', () => {
       t.percent(n / 100)
       t.milliseconds(n)
       t.duration(n * 1000)
-      t.settingsHint(n)
+      t.practiceHint(n)
       t.secondUnit(n)
     }
   }

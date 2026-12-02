@@ -70,16 +70,15 @@ function PracticeChooser({ locked, onPractice, t, n }: Pick<SessionSettingsProps
 
   return (
     <div className="settings-note">
-      <button className="text-button practice-toggle" disabled={locked} aria-expanded={expanded} aria-controls={choicesId}
+      <button className="practice-toggle" disabled={locked} aria-expanded={expanded} aria-controls={choicesId}
         onClick={() => setExpanded(!expanded)}>
-        {t.practiceNear}<span aria-hidden="true">{expanded ? ' ▴' : ' ▾'}</span>
+        {t.practiceNear}
       </button>
-      {!expanded && <p>{t.settingsHint(n)}</p>}
       <div id={choicesId} hidden={!expanded}>
         <p>{t.practiceHint(n)}</p>
         <div className="practice-choices">
-          <button disabled={locked} onClick={() => launch('visual')}>{t.practicePositions}</button>
-          <button disabled={locked} onClick={() => launch('audio')}>{t.practiceLetters}</button>
+          <button disabled={locked} aria-label={t.practicePositions} onClick={() => launch('visual')}>{t.positions}</button>
+          <button disabled={locked} aria-label={t.practiceLetters} onClick={() => launch('audio')}>{t.sounds}</button>
         </div>
       </div>
     </div>
@@ -94,16 +93,15 @@ export function SessionSettings({ config, locked, onChange, onTestSound, onPract
 
   return (
     <>
-      <fieldset disabled={locked}>
-        <legend>{t.exercise}</legend>
-        <div className="segmented">
-          {(['visual', 'audio', 'dual'] as const).map(mode => (
-            <button key={mode} aria-pressed={config.mode === mode} onClick={() => onChange({ ...config, mode })}>
-              {mode === 'audio' ? t.audioOnly : t[mode]}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <label className="select-label">
+        {t.exercise}
+        <select disabled={locked} value={config.mode}
+          onChange={event => onChange({ ...config, mode: event.currentTarget.value as SessionConfig['mode'] })}>
+          <option value="visual">{t.visual}</option>
+          <option value="audio">{t.audioOnly}</option>
+          <option value="dual">{t.dual}</option>
+        </select>
+      </label>
 
       <fieldset disabled={locked}>
         <legend>{t.lookBack}</legend>

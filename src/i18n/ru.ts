@@ -41,13 +41,15 @@ export const ru: Messages = {
   letterPlaying: letter => `Звучит ${letter}…`,
   letterPlayed: letter => `Буква ${letter} прозвучала.`,
   letterError: (letter, message) => `Буква ${letter}. ${message}`,
-  practiceNear: 'Тренировка близких повторов',
+  practiceNear: 'Близкие повторы',
   practiceName: 'Близкие повторы',
   practicePositions: 'Тренировать позиции',
   practiceLetters: 'Тренировать звук',
+  positions: 'Позиции',
+  sounds: 'Звук',
   practiceHint: n => n === 1
-    ? 'Нажимайте, если элемент совпал с предыдущим. Если он совпал только с тем, что было два шага назад, пропустите его.'
-    : `Нажимайте, если элемент совпал с тем, что было ${n}${format.stepUnit(n)} назад. Если совпадение есть только на соседнем шаге, пропустите его.`,
+    ? 'Нажимайте только при совпадении с предыдущим показом.'
+    : `Нажимайте только при совпадении ровно через ${n}${format.stepUnit(n)}.`,
   practiceComplete: 'Тренировка завершена',
   exactHits: 'Точные совпадения замечены',
   nearFalseAlarms: 'Лишние нажатия на близких повторах',
@@ -59,7 +61,6 @@ export const ru: Messages = {
   soundTestPlayed: 'Звук проверен.',
   retrySound: 'Попробовать снова',
   roundInterrupted: 'Раунд прерван',
-  settingsHint: n => `Сравнивайте текущую позицию или звук с тем, что было ${n}${format.stepUnit(n)} назад. Если совпадения нет, ничего не нажимайте.`,
 
   countdown: 'Приготовьтесь',
   complete: 'Раунд завершен',

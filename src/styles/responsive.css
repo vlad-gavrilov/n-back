@@ -1,10 +1,3 @@
-@media (max-height:800px) {
-  .settings-note {
-    margin-top: 18px;
-    padding-top: 14px;
-  }
-}
-
 /* App selects compact settings once for both layout and audio feedback. */
 
 .app-shell[data-compact] {
@@ -343,6 +336,13 @@
 
   footer button:not(:disabled):hover {
     background-color: transparent;
+    color: var(--accent);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .practice-toggle:not(:disabled):hover {
+    background: transparent;
     color: var(--accent);
   }
 }

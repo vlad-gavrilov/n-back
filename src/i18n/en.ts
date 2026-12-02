@@ -40,13 +40,15 @@ export const en = {
   letterPlaying: (letter: string) => `Playing ${letter}…`,
   letterPlayed: (letter: string) => `Played ${letter}.`,
   letterError: (letter: string, message: string) => `Letter ${letter}. ${message}`,
-  practiceNear: 'Practice near repeats',
+  practiceNear: 'Near repeats',
   practiceName: 'Near-repeat practice',
   practicePositions: 'Practice positions',
   practiceLetters: 'Practice sounds',
+  positions: 'Positions',
+  sounds: 'Sounds',
   practiceHint: (n: number) => n === 1
-    ? 'Respond when the cue matches the previous one. If it matches only the cue two steps back, let it pass.'
-    : `Respond when the cue matches ${n} steps back. If it matches only ${n - 1} or ${n + 1} steps back, let it pass.`,
+    ? 'Respond only when the cue matches the previous one.'
+    : `Respond only when the cue matches exactly ${n} steps back.`,
   practiceComplete: 'Practice complete',
   exactHits: 'Exact matches hit',
   nearFalseAlarms: 'False alarms on near repeats',
@@ -58,7 +60,6 @@ export const en = {
   soundTestPlayed: 'Test sound played.',
   retrySound: 'Try again',
   roundInterrupted: 'Round interrupted',
-  settingsHint: (n: number) => `Match what appeared exactly ${n}${format.stepUnit(n)} ago. If nothing matches, let it pass.`,
 
   countdown: 'Get ready',
   complete: 'Round complete',
