@@ -102,39 +102,50 @@
 }
 
 .mode-choices {
+  display: grid;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
 }
 
-.mode-choices label {
+.mode-choices button {
+  display: flex;
   align-items: center;
-  padding-inline: 12px;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+  justify-content: space-between;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: start;
 }
 
-.mode-choices label + label {
+.mode-choices button + button {
   border-top: 1px solid var(--line);
 }
 
-.mode-choices label:has(input:disabled) {
-  cursor: default;
-}
-
-.mode-choices label:has(input:checked) {
+.mode-choices button[aria-pressed=true] {
+  background: var(--accent-soft);
   color: var(--accent);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .mode-choices label:has(input:enabled):hover {
-    background: var(--field);
-  }
+.mode-choices button[aria-pressed=true]::after {
+  content: '';
+  width: 7px;
+  height: 12px;
+  margin-inline-end: 3px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
 }
 
-.mode-choices label:has(input:enabled):active {
-  background: var(--accent-soft);
+.mode-choices button:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mode-choices button[aria-pressed=false]:enabled:hover {
+    background: var(--field);
+  }
 }
 
 .mode-hint {

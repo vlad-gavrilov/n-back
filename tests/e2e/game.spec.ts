@@ -60,7 +60,7 @@ test('a two-second stimulus interval paces the whole round', async ({ page }) =>
 test('turning off live feedback confirms a Dual response neutrally and credits the hit', async ({ page }) => {
   await freezeClock(page)
   await page.goto('/')
-  await page.getByRole('checkbox', { name: 'Audio', exact: true }).check()
+  await page.getByRole('group', { name: 'Channels', exact: true }).getByRole('button', { name: 'Audio', exact: true }).click()
   await page.getByRole('checkbox', { name: /Live feedback/ }).uncheck()
   await page.getByRole('button', { name: 'Begin session' }).click()
   await expect(page.getByRole('heading', { name: 'Get ready' })).toBeVisible()
@@ -90,12 +90,13 @@ test('turning off live feedback confirms a Dual response neutrally and credits t
 test('dual sound failure is explicit and visual mode remains available', async ({ page }) => {
   await page.route('**/audio/*.wav*', route => route.abort())
   await page.goto('/')
-  await page.getByRole('checkbox', { name: 'Audio', exact: true }).check()
+  const channelGroup = page.getByRole('group', { name: 'Channels', exact: true })
+  await channelGroup.getByRole('button', { name: 'Audio', exact: true }).click()
   await page.getByRole('button', { name: 'Begin session' }).click()
   await expect(page.getByRole('alert')).toBeVisible()
   await page.getByRole('button', { name: 'Use visual mode' }).click()
-  await expect(page.getByRole('checkbox', { name: 'Visual', exact: true })).toBeChecked()
-  await expect(page.getByRole('checkbox', { name: 'Audio', exact: true })).not.toBeChecked()
+  await expect(channelGroup.getByRole('button', { name: 'Visual', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(channelGroup.getByRole('button', { name: 'Audio', exact: true })).toHaveAttribute('aria-pressed', 'false')
 })
 
 test('the Dual sound test decodes all eight bundled recordings in the browser', async ({ page }) => {
@@ -110,7 +111,7 @@ test('the Dual sound test decodes all eight bundled recordings in the browser', 
     }
     return clips
   })
-  await page.getByRole('checkbox', { name: 'Audio', exact: true }).check()
+  await page.getByRole('group', { name: 'Channels', exact: true }).getByRole('button', { name: 'Audio', exact: true }).click()
   await page.getByRole('button', { name: 'Test sound', exact: true }).click()
   await expect(page.getByText('Test sound played.', { exact: true })).toBeVisible()
   const decoded = await durations.jsonValue()
@@ -173,7 +174,7 @@ test('stop cancels the round and restart starts with a fresh countdown', async (
 test('dual mode accepts both touch channels and ends cleanly on audio interruption', async ({ page }) => {
   await page.clock.install()
   await page.goto('/')
-  await page.getByRole('checkbox', { name: 'Audio', exact: true }).check()
+  await page.getByRole('group', { name: 'Channels', exact: true }).getByRole('button', { name: 'Audio', exact: true }).click()
   await page.getByRole('button', { name: 'Begin session' }).click()
   await expect(page.getByRole('heading', { name: 'Get ready' })).toBeVisible()
   await page.clock.runFor(9000)

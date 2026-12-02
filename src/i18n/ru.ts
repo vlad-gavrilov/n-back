@@ -20,7 +20,7 @@ export const ru: Messages = {
   sessionSettings: 'Настройки раунда',
   trainer: 'Тренажер N-back',
 
-  exercise: 'Режим',
+  channels: 'Каналы',
   visual: 'Визуальный',
   audioMode: 'Аудио',
   channelHint: 'Выберите один или оба канала.',

@@ -19,7 +19,7 @@ export const en = {
   sessionSettings: 'Session settings',
   trainer: 'N-back trainer',
 
-  exercise: 'Exercise',
+  channels: 'Channels',
   visual: 'Visual',
   audioMode: 'Audio',
   channelHint: 'Choose one or both channels.',

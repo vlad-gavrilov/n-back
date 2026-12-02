@@ -93,21 +93,22 @@ export function SessionSettings({ config, locked, onChange, onTestSound, onPract
   const nextInterval = TRIAL_MS_OPTIONS[intervalIndex + 1]
   const seconds = config.trialMs / 1000
 
+  function toggleChannel(channel: Channel) {
+    if (config.mode === channel) return
+    const other = channel === 'visual' ? 'audio' : 'visual'
+    onChange({ ...config, mode: config.mode === 'dual' ? other : 'dual' })
+  }
+
   return (
     <>
       <fieldset disabled={locked} aria-describedby={modeHintId}>
-        <legend>{t.exercise}</legend>
+        <legend>{t.channels}</legend>
         <div className="mode-choices">
-          {(['visual', 'audio'] as const).map(channel => {
-            const other = channel === 'visual' ? 'audio' : 'visual'
-            return (
-              <label className="check-label" key={channel}>
-                <input type="checkbox" checked={channels.includes(channel)} disabled={config.mode === channel}
-                  onChange={event => onChange({ ...config, mode: event.currentTarget.checked ? 'dual' : other })} />
-                <span>{channel === 'visual' ? t.visual : t.audioMode}</span>
-              </label>
-            )
-          })}
+          {(['visual', 'audio'] as const).map(channel => (
+            <button key={channel} type="button" aria-pressed={channels.includes(channel)} onClick={() => toggleChannel(channel)}>
+              {channel === 'visual' ? t.visual : t.audioMode}
+            </button>
+          ))}
         </div>
         <p className="mode-hint" id={modeHintId}>{t.channelHint}</p>
       </fieldset>

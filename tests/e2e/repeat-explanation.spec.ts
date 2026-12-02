@@ -5,7 +5,7 @@ import { generateTrials, isTarget, seededRandom } from '../../src/game/sequence'
 test('a real near-repeat error opens audio practice and returns to the same Dual result and recommendation', async ({ page }) => {
   await freezeClock(page)
   await page.goto('/')
-  await page.getByRole('checkbox', { name: 'Audio', exact: true }).check()
+  await page.getByRole('group', { name: 'Channels', exact: true }).getByRole('button', { name: 'Audio', exact: true }).click()
   await page.getByRole('button', { name: 'Increase N' }).click()
   await page.getByRole('button', { name: 'Decrease interval' }).click()
 

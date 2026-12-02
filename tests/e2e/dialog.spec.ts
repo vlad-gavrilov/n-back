@@ -86,7 +86,7 @@ test('closing sound preparation falls back to the trainer heading without a late
   await page.goto('/')
   await page.getByRole('button', { name: 'Session settings' }).click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByRole('checkbox', { name: 'Audio', exact: true }).check()
+  await dialog.getByRole('group', { name: 'Channels', exact: true }).getByRole('button', { name: 'Audio', exact: true }).click()
   await dialog.getByRole('button', { name: 'Test sound', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Session settings' })).toBeDisabled()
   await dialog.getByRole('button', { name: 'Close dialog' }).click()
