@@ -8,6 +8,8 @@ interface SessionSettingsProps {
   onPractice: (channel: Channel) => void
   onChange: (next: SessionConfig) => void
   onTestSound: (letter?: Letter) => void
+  isLetterFeedback: boolean
+  onCollapseLetters: () => void
   feedback: ReactNode
   t: Messages
 }
@@ -30,9 +32,16 @@ function Stepper({ decreaseLabel, increaseLabel, onDecrease, onIncrease, childre
   )
 }
 
-function SoundCheck({ locked, onTestSound, feedback, t }: Pick<SessionSettingsProps, 'locked' | 'onTestSound' | 'feedback' | 't'>) {
+type SoundCheckProps = Pick<SessionSettingsProps, 'locked' | 'onTestSound' | 'feedback' | 'isLetterFeedback' | 'onCollapseLetters' | 't'>
+
+function SoundCheck({ locked, onTestSound, feedback, isLetterFeedback, onCollapseLetters, t }: SoundCheckProps) {
   const [expanded, setExpanded] = useState(false)
   const samplesId = useId()
+
+  function toggleLetters() {
+    if (expanded) onCollapseLetters()
+    setExpanded(!expanded)
+  }
 
   return (
     <div className="sound-check">
@@ -42,7 +51,7 @@ function SoundCheck({ locked, onTestSound, feedback, t }: Pick<SessionSettingsPr
             {t.testSound}
           </button>
           <button className="disclosure" disabled={locked} aria-label={t.hearLetters} aria-expanded={expanded} aria-controls={samplesId}
-            onClick={() => setExpanded(!expanded)}>
+            onClick={toggleLetters}>
             {t.letters}
           </button>
         </div>
@@ -54,7 +63,7 @@ function SoundCheck({ locked, onTestSound, feedback, t }: Pick<SessionSettingsPr
           ))}
         </div>
       </div>
-      {feedback}
+      {(!isLetterFeedback || expanded) && feedback}
     </div>
   )
 }
@@ -85,7 +94,8 @@ function PracticeChooser({ locked, onPractice, t, n }: Pick<SessionSettingsProps
   )
 }
 
-export function SessionSettings({ config, locked, onChange, onTestSound, onPractice, feedback, t }: SessionSettingsProps) {
+export function SessionSettings({ config, locked, onChange, onPractice, ...soundProps }: SessionSettingsProps) {
+  const { feedback, t } = soundProps
   const modeHintId = useId()
   const optionsRef = useRef<HTMLDivElement>(null)
   const channels = activeChannels(config.mode)
@@ -182,7 +192,7 @@ export function SessionSettings({ config, locked, onChange, onTestSound, onPract
           </label>
         )}
         {channels.includes('audio') ? (
-          <SoundCheck locked={locked} onTestSound={onTestSound} feedback={feedback} t={t} />
+          <SoundCheck locked={locked} {...soundProps} />
         ) : feedback}
       </div>
     </div>

@@ -5,7 +5,7 @@ import { Research, Tutorial } from './components/Help'
 import { Modal } from './components/Modal'
 import { SessionSettings } from './components/SessionSettings'
 import { TrainingPanel } from './components/TrainingPanel'
-import type { Channel } from './game/config'
+import type { Channel, Letter } from './game/config'
 import { isSessionActive } from './game/session'
 import { installFocusModality } from './input/focus'
 import { usePreferences } from './preferences/usePreferences'
@@ -26,6 +26,7 @@ function subscribeToLayout(onChange: () => void) {
 export default function App() {
   const { t, locale, setLocale, theme, toggleTheme } = usePreferences()
   const [dialog, setDialog] = useState<Dialog | null>(null)
+  const [letterFeedbackVisible, setLetterFeedbackVisible] = useState(false)
   const { controller, state } = useTraining(dialog !== null)
   const { config, view, audio } = state
   const compact = useSyncExternalStore(subscribeToLayout, compactSettings)
@@ -58,13 +59,20 @@ export default function App() {
     void controller.retry()
   }
 
-  const feedback = <AudioFeedback audio={audio} t={t} onRetry={retryAudio}
+  function testSound(letter?: Letter) {
+    if (letter) setLetterFeedbackVisible(true)
+    void controller.testSound(letter)
+  }
+
+  const isLetterFeedback = audio.phase !== 'idle' && audio.purpose === 'sample'
+  const feedback = (!isLetterFeedback || letterFeedbackVisible) && <AudioFeedback audio={audio} t={t} onRetry={retryAudio}
     onUseVisual={state.practice ? undefined : () => controller.configure({ ...config, mode: 'visual' })} />
   const testFeedback = audio.phase !== 'idle' && audio.purpose !== 'session'
   const feedbackInSidebar = dialog !== 'settings' && testFeedback && !compact
   const settingsProps = {
     config, locked: locked || Boolean(state.practice), onChange: controller.configure,
-    onPractice: startPractice, onTestSound: controller.testSound, t,
+    onPractice: startPractice, onTestSound: testSound, isLetterFeedback,
+    onCollapseLetters: () => setLetterFeedbackVisible(false), t,
   }
   const languageControl = <LanguageSwitch locale={locale} onChange={setLocale} disabled={locked} label={t.language} />
   const titles = { help: t.helpTitle, settings: t.settings, research: t.researchTitle }
