@@ -1,5 +1,5 @@
 import {
-  activeChannels, assertSupportedConfig, isFixationCell, LETTERS, SCORED_TRIALS,
+  activeChannels, assertSupportedConfig, availablePositions, LETTERS, SCORED_TRIALS,
   type Channel, type Letter, type SessionConfig,
 } from './config'
 
@@ -49,8 +49,7 @@ export function generateTrials(config: SessionConfig, random = Math.random): Tri
   assertSupportedConfig(config)
   const { mode, n, gridSize } = config
   const channels = activeChannels(mode)
-  const positions = Array.from({ length: gridSize ** 2 }, (_, index) => index)
-    .filter(index => !isFixationCell(gridSize, index))
+  const positions = availablePositions(gridSize)
   const targets = shuffledTargets(mode, random)
   const trials: Trial[] = []
 

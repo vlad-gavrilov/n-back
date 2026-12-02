@@ -40,6 +40,11 @@ export function isFixationCell(gridSize: number, index: number): boolean {
   return gridSize === 3 && index === 4
 }
 
+export function availablePositions(gridSize: number): number[] {
+  return Array.from({ length: gridSize ** 2 }, (_, index) => index)
+    .filter(index => !isFixationCell(gridSize, index))
+}
+
 export function assertSupportedConfig({ mode, n, gridSize, trialMs }: SessionConfig): void {
   if (
     !Object.hasOwn(CHANNELS_BY_MODE, mode) ||

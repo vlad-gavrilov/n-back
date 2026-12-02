@@ -1,4 +1,5 @@
 import { activeChannels, MAX_N, MIN_N, type Channel, type SessionConfig } from './config'
+import { summarizeRepeats, type RepeatSummary } from './nearRepeats'
 import { isTarget, type Trial } from './sequence'
 
 export interface ChannelResponse {
@@ -8,6 +9,7 @@ export interface ChannelResponse {
 }
 
 export interface ChannelResult {
+  repeats: RepeatSummary
   hits: number
   misses: number
   falseAlarms: number
@@ -71,7 +73,9 @@ function scoreChannel(
   }
   const hitRate = targets ? hits / targets : 0
   const falseAlarmRate = nonTargets ? falseAlarms / nonTargets : 0
+  const values = trials.map(trial => channel === 'visual' ? trial.position! : trial.letter!)
   return {
+    repeats: summarizeRepeats(values, config.n, new Set(times.keys())),
     hits,
     misses: targets - hits,
     falseAlarms,

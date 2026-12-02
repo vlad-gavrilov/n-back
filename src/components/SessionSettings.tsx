@@ -1,10 +1,11 @@
 import { useId, useState, type ReactNode } from 'react'
-import { GRID_SIZES, LETTERS, MAX_N, MIN_N, TRIAL_MS_OPTIONS, type Letter, type SessionConfig } from '../game/config'
+import { GRID_SIZES, LETTERS, MAX_N, MIN_N, TRIAL_MS_OPTIONS, type Channel, type Letter, type SessionConfig } from '../game/config'
 import type { Messages } from '../i18n'
 
 interface SessionSettingsProps {
   config: SessionConfig
   locked: boolean
+  onPractice: (channel: Channel) => void
   onChange: (next: SessionConfig) => void
   onTestSound: (letter?: Letter) => void
   feedback: ReactNode
@@ -58,7 +59,34 @@ function SoundCheck({ locked, onTestSound, feedback, t }: Pick<SessionSettingsPr
   )
 }
 
-export function SessionSettings({ config, locked, onChange, onTestSound, feedback, t }: SessionSettingsProps) {
+function PracticeChooser({ locked, onPractice, t, n }: Pick<SessionSettingsProps, 'locked' | 'onPractice' | 't'> & { n: number }) {
+  const [expanded, setExpanded] = useState(false)
+  const choicesId = useId()
+
+  function launch(channel: Channel) {
+    setExpanded(false)
+    onPractice(channel)
+  }
+
+  return (
+    <div className="settings-note">
+      <button className="text-button practice-toggle" disabled={locked} aria-expanded={expanded} aria-controls={choicesId}
+        onClick={() => setExpanded(!expanded)}>
+        {t.practiceNear}<span aria-hidden="true">{expanded ? ' ▴' : ' ▾'}</span>
+      </button>
+      {!expanded && <p>{t.settingsHint(n)}</p>}
+      <div id={choicesId} hidden={!expanded}>
+        <p>{t.practiceHint(n)}</p>
+        <div className="practice-choices">
+          <button disabled={locked} onClick={() => launch('visual')}>{t.practicePositions}</button>
+          <button disabled={locked} onClick={() => launch('audio')}>{t.practiceLetters}</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function SessionSettings({ config, locked, onChange, onTestSound, onPractice, feedback, t }: SessionSettingsProps) {
   const intervalIndex = TRIAL_MS_OPTIONS.indexOf(config.trialMs)
   const previousInterval = TRIAL_MS_OPTIONS[intervalIndex - 1]
   const nextInterval = TRIAL_MS_OPTIONS[intervalIndex + 1]
@@ -126,10 +154,7 @@ export function SessionSettings({ config, locked, onChange, onTestSound, feedbac
       {config.mode !== 'visual' ? (
         <SoundCheck locked={locked} onTestSound={onTestSound} feedback={feedback} t={t} />
       ) : feedback}
-      <div className="settings-note">
-        <strong>{t.smallSteps}</strong>
-        <p>{t.settingsHint(config.n)}</p>
-      </div>
+      <PracticeChooser n={config.n} locked={locked} onPractice={onPractice} t={t} />
     </>
   )
 }

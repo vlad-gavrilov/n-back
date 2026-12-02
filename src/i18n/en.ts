@@ -40,7 +40,18 @@ export const en = {
   letterPlaying: (letter: string) => `Playing ${letter}…`,
   letterPlayed: (letter: string) => `Played ${letter}.`,
   letterError: (letter: string, message: string) => `Letter ${letter}. ${message}`,
-  smallSteps: 'One small step at a time.',
+  practiceNear: 'Practice near repeats',
+  practiceName: 'Near-repeat practice',
+  practicePositions: 'Practice positions',
+  practiceLetters: 'Practice sounds',
+  practiceHint: (n: number) => n === 1
+    ? 'Respond to repeats one step back. Let repeats from two steps back pass.'
+    : `Respond to repeats ${n} steps back. Let repeats from ${n - 1} or ${n + 1} steps back pass.`,
+  practiceComplete: 'Practice complete',
+  exactHits: 'Exact matches hit',
+  nearFalseAlarms: 'False alarms on near repeats',
+  repeatDrill: 'Repeat drill',
+  backToSession: 'Back to session',
 
   soundTestPreparing: 'Preparing test sound…',
   soundTestPlaying: 'Playing test sound…',
@@ -129,7 +140,7 @@ export const en = {
   },
 
   error: {
-    timeout: 'Sound loading timed out. Try again or choose Visual mode.',
+    timeout: 'Sound loading timed out. Try again.',
     load: 'Sounds could not be loaded. Check your connection and try again.',
     blocked: 'Sound is blocked. Enable audio in your browser and try again.',
     interrupted: 'The test sound was interrupted. Try again.',

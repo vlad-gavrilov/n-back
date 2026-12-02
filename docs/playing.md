@@ -6,6 +6,12 @@ Choose Visual to match positions, Audio only to match spoken letters, or Dual to
 
 On desktop, settings sit to the left of the field. Open **Session settings** beside the heading on screens up to 864 px wide or in landscape windows up to 560 px tall. During a round, progress and **Stop** share the row above the field. After warm-up, the single response button spans the field in Visual and Audio only. In Dual mode, **Position** and **Audio** share the row equally. In landscape windows 350 px tall or shorter, the response buttons move beside the field so you can play without scrolling.
 
+## Practice near repeats
+
+Open **Practice near repeats** in settings and choose **Practice positions** or **Practice sounds**. For example, in 2-back, respond when the current cue matches the cue two steps ago. Let repeats from one or three steps ago pass. In 1-back, a repeat from two steps ago can distract you from the previous cue.
+
+The drill uses your current N, interval and feedback setting. Position practice also uses your field size. Respond with the usual single-channel keys or the onscreen button. After 20 scored trials, the result shows exact matches hit and false alarms on near repeats, each out of the opportunities presented. **Repeat drill** starts a fresh sequence at the same level. **Back to session** restores your settings and any previous round result.
+
 ## Keyboard and touch
 
 Press **Space** in either single-channel mode. **F** also answers in Visual, and **J** also answers in Audio only. In Dual, press **F** for a position match, **J** for a letter match, or both. On touchscreens, use the **Position** and **Audio** buttons.

@@ -51,6 +51,23 @@ describe('sequence contract', () => {
   it('rejects unsupported configuration', () => { expect(() => generateTrials({ ...config, n: 0 })).toThrow(); expect(() => generateTrials({ ...config, trialMs: 1234 })).toThrow(); expect(() => generateTrials({ ...config, trialMs: 1000 })).not.toThrow() })
 })
 describe('results', () => {
+  it('classifies each channel using only its accepted responses and observed cues', () => {
+    const trials = [
+      { position: 0, letter: 'B' }, { position: 1, letter: 'F' },
+      { position: 1, letter: 'B' }, { position: 0, letter: 'B' },
+    ] as const
+    const result = scoreRound(config, trials, [
+      { trial: 1, channel: 'visual', reactionMs: 0 },
+      { trial: 2, channel: 'visual', reactionMs: config.trialMs },
+      { trial: 3, channel: 'visual', reactionMs: 0 },
+      { trial: 3, channel: 'visual', reactionMs: 800 },
+      { trial: 2, channel: 'audio', reactionMs: 500 },
+      { trial: 3, channel: 'audio', reactionMs: NaN },
+    ])
+    expect(result.visual?.repeats).toEqual({ hits: 0, targets: 0, nearErrors: 1, nearOpportunities: 2,
+      firstError: { trial: 3, value: 0, targetValue: 1, lags: [3] } })
+    expect(result.audio?.repeats).toEqual({ hits: 1, targets: 1, nearErrors: 0, nearOpportunities: 1, firstError: null })
+  })
   it('scores and recommends the next level using only the active audio channel', () => {
     const audioConfig = { ...config, mode: 'audio' } as const
     const trials = generateTrials(audioConfig, seededRandom(42))

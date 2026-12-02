@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { DEFAULT_CONFIG } from '../game/config'
+import { DEFAULT_CONFIG, LETTERS } from '../game/config'
+import { seededRandom } from '../game/sequence'
 import { TrainingController } from './controller'
 
 function deferred() {
@@ -209,4 +210,121 @@ it('retains sound resources across Audio and Dual and releases them when returni
   expect(player.dispose).not.toHaveBeenCalled()
   trainer.configure(DEFAULT_CONFIG)
   expect(player.dispose).toHaveBeenCalledOnce()
+})
+
+it.each(['visual', 'audio'] as const)('plays and repeats a balanced %s drill at the played settings, then restores the normal result', async channel => {
+  const { trainer, player } = setup()
+  const random = vi.spyOn(Math, 'random').mockImplementation(seededRandom(83))
+  try {
+    trainer.configure({ ...DEFAULT_CONFIG, mode: 'dual', n: 3, gridSize: 4, trialMs: 1000, liveFeedback: false })
+    await trainer.start()
+    vi.advanceTimersByTime(26000)
+    const origin = trainer.getSnapshot()
+    expect(origin.view.result?.nextN).toBe(2)
+    player.play.mockClear()
+
+    async function playDrill(start: () => Promise<void>) {
+      await start()
+      expect(trainer.getSnapshot()).toMatchObject({ practice: channel, view: { phase: 'countdown' }, config: { ...origin.config, mode: channel } })
+      vi.advanceTimersByTime(3000)
+      const cues = []
+      for (let index = 0; index < 23; index++) {
+        const { view } = trainer.getSnapshot()
+        expect(view.phase).toBe(index < 3 ? 'warmup' : 'running')
+        if (channel === 'visual') {
+          expect(view.cue).toBeGreaterThanOrEqual(0)
+          expect(view.cue).toBeLessThan(16)
+          cues.push(view.cue)
+        } else {
+          expect(view.cue).toBeNull()
+          const letter = player.play.mock.lastCall?.[0]
+          expect(LETTERS).toContain(letter)
+          cues.push(letter)
+        }
+        trainer.respond(channel)
+        vi.advanceTimersByTime(1000)
+      }
+      const { result } = trainer.getSnapshot().view
+      expect(result?.[channel]).toMatchObject({ hits: 6, falseAlarms: 14, repeats: { hits: 6, targets: 6, nearErrors: 6, nearOpportunities: 6 } })
+      expect(result?.[channel === 'visual' ? 'audio' : 'visual']).toBeUndefined()
+      expect(result?.nextN).toBe(3)
+      return cues
+    }
+    const first = await playDrill(() => trainer.startPractice(channel))
+    const second = await playDrill(trainer.repeatPractice)
+    expect(second).not.toEqual(first)
+    expect(player.play).toHaveBeenCalledTimes(channel === 'audio' ? 46 : 0)
+
+    const drill = trainer.getSnapshot()
+    trainer.configure(DEFAULT_CONFIG)
+    await trainer.start(4)
+    await trainer.switchSoundMode()
+    await trainer.testSound('W')
+    await trainer.startPractice(channel === 'visual' ? 'audio' : 'visual')
+    expect(trainer.getSnapshot()).toBe(drill)
+    trainer.returnFromPractice()
+    expect(trainer.getSnapshot().view).toBe(origin.view)
+    expect(trainer.getSnapshot().config).toBe(origin.config)
+    expect(trainer.getSnapshot().practice).toBeNull()
+    expect(vi.getTimerCount()).toBe(0)
+  } finally {
+    random.mockRestore()
+  }
+})
+
+it.each(['hidden', 'orientation', 'audio'] as const)('retries the same audio drill after %s cancels preparation', async reason => {
+  const { trainer, player } = setup()
+  trainer.configure(DEFAULT_CONFIG)
+  const origin = trainer.getSnapshot()
+  const slow = deferred()
+  player.prepare.mockReturnValueOnce(slow.promise)
+  const pending = trainer.startPractice('audio')
+  const signal = player.prepare.mock.calls[0][0]
+  trainer.interrupt(reason)
+  expect(signal?.aborted).toBe(true)
+  expect(trainer.getSnapshot()).toMatchObject({ practice: 'audio', audio: { purpose: 'session', phase: 'error', n: origin.config.n } })
+  await trainer.retry()
+  slow.resolve()
+  await pending
+  expect(trainer.getSnapshot()).toMatchObject({ practice: 'audio', config: { mode: 'audio' }, view: { phase: 'countdown' } })
+  vi.advanceTimersByTime(3000)
+  player.onInterrupted()
+  expect(trainer.getSnapshot().view).toMatchObject({ phase: 'interrupted', reason: 'audio' })
+  trainer.returnFromPractice()
+  expect(trainer.getSnapshot()).toEqual(origin)
+  expect(player.dispose).toHaveBeenCalled()
+  expect(vi.getTimerCount()).toBe(0)
+})
+
+it('returns to an interrupted normal round after a failed sound load or a pending retry', async () => {
+  const { trainer, player } = setup()
+  await trainer.start(4)
+  trainer.interrupt('stopped')
+  const origin = trainer.getSnapshot()
+  player.prepare.mockRejectedValueOnce(new Error('Missing letter'))
+  await trainer.startPractice('audio')
+  expect(trainer.getSnapshot()).toMatchObject({ practice: 'audio', view: { phase: 'idle' }, audio: { phase: 'error', purpose: 'session', n: 4 } })
+  const slow = deferred()
+  player.prepare.mockReturnValueOnce(slow.promise)
+  const retry = trainer.retry()
+  trainer.returnFromPractice()
+  expect(player.prepare.mock.lastCall?.[0]?.aborted).toBe(true)
+  expect(trainer.getSnapshot()).toEqual(origin)
+  slow.resolve()
+  await retry
+  expect(trainer.getSnapshot()).toEqual(origin)
+  expect(vi.getTimerCount()).toBe(0)
+})
+
+it('disposes an active practice session and discards its scheduled cues', async () => {
+  const { trainer, player } = setup()
+  const origin = trainer.getSnapshot()
+  await trainer.startPractice('audio')
+  vi.advanceTimersByTime(3000)
+  trainer.dispose()
+  vi.advanceTimersByTime(9000)
+  expect(player.play).toHaveBeenCalledTimes(1)
+  expect(player.dispose).toHaveBeenCalledOnce()
+  expect(trainer.getSnapshot()).toEqual(origin)
+  expect(vi.getTimerCount()).toBe(0)
 })

@@ -3,6 +3,7 @@ import type { SessionConfig } from '../game/config'
 import { isSessionActive, type SessionView } from '../game/session'
 import type { Messages } from '../i18n'
 import { audioLocksControls, type TrainingController, type TrainingState } from '../training/controller'
+import { PracticeResult } from './PracticeResult'
 import { GameBoard } from './GameBoard'
 import { InterruptionCard, RoundResult } from './RoundResult'
 
@@ -11,6 +12,7 @@ interface TrainingPanelProps {
   controller: TrainingController
   headingRef: RefObject<HTMLHeadingElement | null>
   openSettings: (opener: HTMLButtonElement) => void
+  onReturn: () => void
   feedback: ReactNode
   t: Messages
 }
@@ -24,8 +26,8 @@ function roundTitle(view: SessionView, config: SessionConfig, t: Messages) {
   }
 }
 
-export function TrainingPanel({ state, controller, headingRef, openSettings, feedback, t }: TrainingPanelProps) {
-  const { config, view, audio } = state
+export function TrainingPanel({ state, controller, headingRef, openSettings, onReturn, feedback, t }: TrainingPanelProps) {
+  const { config, view, audio, practice } = state
   const active = isSessionActive(view.phase)
   const hasField = active || view.phase === 'idle'
   const busy = audioLocksControls(audio)
@@ -42,7 +44,9 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, fee
     if (view.phase === 'interrupted') interruptionHeading.current?.focus()
   }, [view.phase])
 
-  const switchAction = config.mode !== 'visual' && (
+  const back = <button className="secondary-button" onClick={onReturn}>{t.backToSession}</button>
+  const start = practice ? controller.repeatPractice : controller.start
+  const switchAction = !practice && config.mode !== 'visual' && (
     <button className="secondary-button" disabled={busy} onClick={controller.switchSoundMode}>
       {config.mode === 'dual' ? t.practiceAudio : t.playDual}
     </button>
@@ -50,17 +54,24 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, fee
 
   function roundContent() {
     if (view.phase === 'complete') {
+      if (practice) {
+        return <PracticeResult repeats={view.result[practice]!.repeats} busy={busy} onRepeat={controller.repeatPractice} back={back} t={t} />
+      }
       return <RoundResult config={config} result={view.result} busy={busy} switchAction={switchAction} onStart={controller.start} onAdjust={openSettings} t={t} />
     }
     if (view.phase === 'interrupted') {
       return <InterruptionCard reason={view.reason} headingRef={interruptionHeading} busy={busy}
-        switchAction={config.mode === 'audio' && switchAction} preparingSession={preparingSession} onStart={controller.start} t={t} />
+        switchAction={practice ? back : config.mode === 'audio' && switchAction}
+        preparingSession={preparingSession} onStart={start} t={t} />
     }
     return (
       <GameBoard config={config} view={view} boardRef={board} onAnswer={controller.respond} t={t}>
-        <button className="primary-button" disabled={busy} onClick={() => controller.start()}>
-          {preparingSession ? t.preparing : t.begin}<span aria-hidden="true">↗</span>
-        </button>
+        {(!practice || audio.phase !== 'error') && (
+          <button className="primary-button" disabled={busy} onClick={() => start()}>
+            {preparingSession ? t.preparing : practice ? t.repeatDrill : t.begin}<span aria-hidden="true">↗</span>
+          </button>
+        )}
+        {practice && back}
       </GameBoard>
     )
   }
@@ -69,8 +80,10 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, fee
     <section ref={panel} className="training" data-field-layout={hasField || undefined} aria-label={t.trainer}>
       <div className="training-heading">
         <div>
-          <p className="mode-label">{t.modeLabel(config.mode, config.n)}</p>
-          <h1 ref={headingRef} tabIndex={-1} aria-live="polite">{roundTitle(view, config, t)}</h1>
+          <p className="mode-label">
+            {practice && `${t.practiceName} · `}{t.modeLabel(config.mode, config.n)}
+          </p>
+          <h1 ref={headingRef} tabIndex={-1} aria-live="polite">{practice && view.phase === 'complete' ? t.practiceComplete : roundTitle(view, config, t)}</h1>
         </div>
         {preparingSession && feedback}
         {active ? (
@@ -78,7 +91,7 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, fee
             {t.stopShort}
           </button>
         ) : (
-          <button className="mobile-settings icon-button" disabled={busy} aria-label={t.sessionSettings}
+          <button className="mobile-settings icon-button" disabled={busy || Boolean(practice)} aria-label={t.sessionSettings}
             onClick={event => openSettings(event.currentTarget)}>☷</button>
         )}
       </div>

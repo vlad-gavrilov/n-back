@@ -12,6 +12,8 @@ The application offers individual rounds, visual-only and audio-only modes, cust
 
 For each channel, the score is 100 × (hits / targets − false alarms / non-targets). Dual scores average both channels. The final score is floored at zero. Mean hit reaction time includes only first valid responses on target trials. No hits produces a null time, displayed as a dash. Warm-up trials are excluded. No-response and all-response strategies both score zero.
 
+Near-repeat practice is an optional, single-channel exercise designed for this trainer. After N warm-up cues, it presents six exact N-back targets, six non-targets repeating a cue at a nearby lag, and eight other non-targets. For N above 1, three near repeats occur at lag N − 1 and three at lag N + 1. For N = 1, all six occur at lag 2. Each near repeat matches exactly one of those neighboring lags. The drill reports exact hits and false alarms on near repeats as counts. It leaves the regular session's level and recommendation intact.
+
 The next-level recommendation is +1 when errors (misses + false alarms) are at most two in every channel, −1 when errors are at least six in any channel, otherwise unchanged, bounded to 1–9. The user chooses whether to accept it. Aborted rounds receive no score or recommendation.
 
 Input and stimulus times are measured with a monotonic browser clock. Scheduled boundaries avoid cumulative interval drift. The round ends without a score if any scheduled callback runs more than 250 ms late. This covers countdown ticks, stimulus onsets, cue clearing and round completion. The same limit applies to lateness against the nominal trial boundary. A cue still visible at the next boundary also interrupts the round.

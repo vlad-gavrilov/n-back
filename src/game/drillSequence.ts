@@ -1,5 +1,5 @@
-import { MAX_N, MIN_N, SCORED_TRIALS } from './config'
-import { seededRandom } from './sequence'
+import { availablePositions, LETTERS, MAX_N, MIN_N, SCORED_TRIALS, type SessionConfig } from './config'
+import { seededRandom, type Trial } from './sequence'
 
 const kinds = ['target', 'short', 'long', 'neutral'] as const
 type Kind = typeof kinds[number]
@@ -58,4 +58,12 @@ export function generateDrillValues<T extends number | string>(
   const fallback = buildSequence(fallbackPalette, n, seededRandom(115))
   if (!fallback) throw new Error('Invalid drill fallback')
   return fallback
+}
+
+export function generateDrillTrials(config: SessionConfig, random = Math.random): Trial[] {
+  if (config.mode === 'audio') {
+    return generateDrillValues(LETTERS, config.n, random).map(letter => ({ letter }))
+  }
+  if (config.mode !== 'visual') throw new Error('Practice requires a single channel')
+  return generateDrillValues(availablePositions(config.gridSize), config.n, random).map(position => ({ position }))
 }

@@ -127,9 +127,25 @@
   color: var(--muted);
 }
 
-.settings-note strong {
+.practice-toggle {
+  margin-block: -10px;
+  padding-inline: 0;
   color: var(--ink);
-  font-size: 12px;
+  font-weight: 700;
+}
+
+.practice-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.practice-choices button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding-inline: 10px;
+  background: var(--surface);
 }
 
 .settings-note p {

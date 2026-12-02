@@ -5,7 +5,7 @@ interface AudioFeedbackProps {
   audio: AudioState
   t: Messages
   onRetry: () => void
-  onUseVisual: () => void
+  onUseVisual?: () => void
 }
 
 export function AudioFeedback({ audio, t, onRetry, onUseVisual }: AudioFeedbackProps) {
@@ -24,7 +24,7 @@ export function AudioFeedback({ audio, t, onRetry, onUseVisual }: AudioFeedbackP
         <div className="audio-feedback error-message" role="alert">
           {audio.purpose === 'sample' ? t.letterError(audio.letter, t.error[audio.code]) : t.error[audio.code]}
           <button onClick={onRetry}>{t.retrySound}</button>
-          <button onClick={onUseVisual}>{t.useVisual}</button>
+          {onUseVisual && <button onClick={onUseVisual}>{t.useVisual}</button>}
         </div>
       )
   }

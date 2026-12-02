@@ -5,6 +5,7 @@ import { Research, Tutorial } from './components/Help'
 import { Modal } from './components/Modal'
 import { SessionSettings } from './components/SessionSettings'
 import { TrainingPanel } from './components/TrainingPanel'
+import type { Channel } from './game/config'
 import { isSessionActive } from './game/session'
 import { installFocusModality } from './input/focus'
 import { usePreferences } from './preferences/usePreferences'
@@ -29,6 +30,7 @@ export default function App() {
   const { config, view, audio } = state
   const compact = useSyncExternalStore(subscribeToLayout, compactSettings)
   const heading = useRef<HTMLHeadingElement>(null)
+  const practiceOrigin = useRef<Dialog | null>(null)
   const active = isSessionActive(view.phase)
   const locked = active || audioLocksControls(audio)
   useEffect(installFocusModality, [])
@@ -38,16 +40,32 @@ export default function App() {
     setDialog(next)
   }
 
+  function startPractice(channel: Channel) {
+    practiceOrigin.current = dialog
+    setDialog(null)
+    void controller.startPractice(channel)
+  }
+
+  function returnFromPractice() {
+    controller.returnFromPractice()
+    heading.current?.focus({ preventScroll: true })
+    setDialog(practiceOrigin.current)
+    practiceOrigin.current = null
+  }
+
   function retryAudio() {
     if (audio.phase === 'error' && audio.purpose === 'session') setDialog(null)
     void controller.retry()
   }
 
   const feedback = <AudioFeedback audio={audio} t={t} onRetry={retryAudio}
-    onUseVisual={() => controller.configure({ ...config, mode: 'visual' })} />
+    onUseVisual={state.practice ? undefined : () => controller.configure({ ...config, mode: 'visual' })} />
   const testFeedback = audio.phase !== 'idle' && audio.purpose !== 'session'
   const feedbackInSidebar = dialog !== 'settings' && testFeedback && !compact
-  const settingsProps = { config, locked, onChange: controller.configure, onTestSound: controller.testSound, t }
+  const settingsProps = {
+    config, locked: locked || Boolean(state.practice), onChange: controller.configure,
+    onPractice: startPractice, onTestSound: controller.testSound, t,
+  }
   const languageControl = <LanguageSwitch locale={locale} onChange={setLocale} disabled={locked} label={t.language} />
   const titles = { help: t.helpTitle, settings: t.settings, research: t.researchTitle }
 
@@ -60,7 +78,7 @@ export default function App() {
           <div className="section-heading"><h2>{t.settings}</h2><span aria-hidden="true">↙</span></div>
           <SessionSettings {...settingsProps} feedback={feedbackInSidebar && feedback} />
         </aside>
-        <TrainingPanel state={state} controller={controller} headingRef={heading} t={t}
+        <TrainingPanel state={state} controller={controller} headingRef={heading} onReturn={returnFromPractice} t={t}
           openSettings={opener => openDialog('settings', opener)}
           feedback={dialog !== 'settings' && !feedbackInSidebar && feedback} />
       </main>

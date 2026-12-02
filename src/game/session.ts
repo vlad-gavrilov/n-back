@@ -70,11 +70,12 @@ export class Session {
     private readonly stopSound: () => void,
     private readonly clock: Clock = browserClock,
     private readonly random = Math.random,
+    private readonly createTrials = generateTrials,
   ) {}
 
   start(): void {
     if (!this.cancelRound()) return
-    this.trials = generateTrials(this.config, this.random)
+    this.trials = this.createTrials(this.config, this.random)
     const now = this.clock.now()
     const round: Round = {
       active: true,
