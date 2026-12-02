@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import type { SessionConfig } from '../game/config'
 import { isSessionActive, type SessionView } from '../game/session'
 import type { Messages } from '../i18n'
-import type { TrainingController, TrainingState } from '../training/controller'
+import { audioLocksControls, type TrainingController, type TrainingState } from '../training/controller'
 import { GameBoard } from './GameBoard'
 import { InterruptionCard, RoundResult } from './RoundResult'
 
@@ -28,8 +28,8 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, fee
   const { config, view, audio } = state
   const active = isSessionActive(view.phase)
   const hasField = active || view.phase === 'idle'
-  const busy = audio.phase === 'loading'
-  const preparingSession = busy && audio.purpose === 'session'
+  const busy = audioLocksControls(audio)
+  const preparingSession = audio.phase === 'loading' && audio.purpose === 'session'
   const panel = useRef<HTMLElement>(null)
   const board = useRef<HTMLDivElement>(null)
   const interruptionHeading = useRef<HTMLHeadingElement>(null)

@@ -301,8 +301,25 @@ dialog::backdrop {
   grid-template-rows: auto minmax(1lh,auto);
 }
 
-.sound-check > button {
-  justify-self: start;
+.sound-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
+.letter-samples:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 4px 8px;
+}
+
+.letter-samples button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 600;
 }
 
 .sound-check + .settings-note {

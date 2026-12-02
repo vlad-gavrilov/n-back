@@ -133,7 +133,7 @@ it('stops a superseded sound test and reports success when the replay ends natur
   oldEnded?.()
   expect(trainer.getSnapshot().audio.phase).toBe('playing')
   replay.onended?.()
-  expect(trainer.getSnapshot().audio).toEqual({ phase: 'success', purpose: 'test' })
+  expect(trainer.getSnapshot().audio).toEqual({ phase: 'success', purpose: 'test', letter: 'B' })
   trainer.dispose()
 })
 

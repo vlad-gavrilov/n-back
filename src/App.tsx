@@ -8,6 +8,7 @@ import { TrainingPanel } from './components/TrainingPanel'
 import { isSessionActive } from './game/session'
 import { installFocusModality } from './input/focus'
 import { usePreferences } from './preferences/usePreferences'
+import { audioLocksControls } from './training/controller'
 import { useTraining } from './training/useTraining'
 
 type Dialog = 'help' | 'settings' | 'research'
@@ -29,7 +30,7 @@ export default function App() {
   const compact = useSyncExternalStore(subscribeToLayout, compactSettings)
   const heading = useRef<HTMLHeadingElement>(null)
   const active = isSessionActive(view.phase)
-  const locked = active || audio.phase === 'loading'
+  const locked = active || audioLocksControls(audio)
   useEffect(installFocusModality, [])
 
   function openDialog(next: Dialog, opener: HTMLButtonElement) {
@@ -44,7 +45,7 @@ export default function App() {
 
   const feedback = <AudioFeedback audio={audio} t={t} onRetry={retryAudio}
     onUseVisual={() => controller.configure({ ...config, mode: 'visual' })} />
-  const testFeedback = audio.phase !== 'idle' && audio.purpose === 'test'
+  const testFeedback = audio.phase !== 'idle' && audio.purpose !== 'session'
   const feedbackInSidebar = dialog !== 'settings' && testFeedback && !compact
   const settingsProps = { config, locked, onChange: controller.configure, onTestSound: controller.testSound, t }
   const languageControl = <LanguageSwitch locale={locale} onChange={setLocale} disabled={locked} label={t.language} />

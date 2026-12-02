@@ -34,6 +34,12 @@ export const ru: Messages = {
   liveFeedback: 'Обратная связь',
   feedbackHint: 'Показывать результат каждого нажатия',
   testSound: 'Проверить звук',
+  hearLetters: 'Послушать буквы',
+  playLetter: letter => `Послушать букву ${letter}`,
+  letterPreparing: letter => `Загрузка ${letter}…`,
+  letterPlaying: letter => `Звучит ${letter}…`,
+  letterPlayed: letter => `Буква ${letter} прозвучала.`,
+  letterError: (letter, message) => `Буква ${letter}. ${message}`,
   smallSteps: 'Как искать совпадения',
 
   soundTestPreparing: 'Загрузка звука…',

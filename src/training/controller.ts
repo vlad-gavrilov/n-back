@@ -1,11 +1,12 @@
 import { AudioPlayer, AudioPreparationError, type AudioErrorCode } from '../audio/player'
-import { assertSupportedConfig, DEFAULT_CONFIG, type Channel, type SessionConfig } from '../game/config'
+import { assertSupportedConfig, DEFAULT_CONFIG, type Channel, type Letter, type SessionConfig } from '../game/config'
 import { createIdleView, isSessionActive, Session, type InterruptionReason, type SessionView } from '../game/session'
 
-type AudioRequest = { purpose: 'test' } | { purpose: 'session'; n: number }
+type PreviewRequest = { purpose: 'sample' | 'test'; letter: Letter }
+type AudioRequest = PreviewRequest | { purpose: 'session'; n: number }
 export type AudioState =
   | { phase: 'idle' }
-  | { phase: 'playing' | 'success'; purpose: 'test' }
+  | ({ phase: 'playing' | 'success' } & PreviewRequest)
   | ({ phase: 'loading' } & AudioRequest)
   | ({ phase: 'error'; code: AudioErrorCode } & AudioRequest)
 
@@ -17,6 +18,10 @@ export interface TrainingState {
 
 type TrainingAudio = Pick<AudioPlayer, 'prepare' | 'play' | 'stop' | 'dispose' | 'onInterrupted'>
 const idleAudio = { phase: 'idle' } as const
+
+export function audioLocksControls(audio: AudioState): boolean {
+  return audio.phase === 'loading' && audio.purpose !== 'sample'
+}
 
 function sameConfig(a: SessionConfig, b: SessionConfig): boolean {
   return a.mode === b.mode && a.n === b.n && a.gridSize === b.gridSize &&
@@ -57,7 +62,7 @@ export class TrainingController {
   }
 
   private get locked(): boolean {
-    return this.state.audio.phase === 'loading' || isSessionActive(this.state.view.phase)
+    return audioLocksControls(this.state.audio) || isSessionActive(this.state.view.phase)
   }
 
   start = async (n = this.state.config.n): Promise<void> => {
@@ -68,18 +73,20 @@ export class TrainingController {
     else this.beginSession(config)
   }
 
-  testSound = async (): Promise<void> => {
+  testSound = async (letter?: Letter): Promise<void> => {
     if (this.locked || this.state.config.mode !== 'dual') return
-    await this.prepare({ purpose: 'test' })
+    await this.prepare({ purpose: letter ? 'sample' : 'test', letter: letter ?? 'B' })
   }
 
   retry(): Promise<void> | undefined {
     const { audio } = this.state
     if (audio.phase !== 'error') return
-    return audio.purpose === 'session' ? this.start(audio.n) : this.testSound()
+    if (audio.purpose === 'session') return this.start(audio.n)
+    return this.testSound(audio.purpose === 'sample' ? audio.letter : undefined)
   }
 
   private async prepare(request: AudioRequest): Promise<void> {
+    this.cancelPreparation()
     if (this.state.audio.phase === 'playing') this.player.stop()
     const pending = new AbortController()
     this.preparation = pending
@@ -90,11 +97,11 @@ export class TrainingController {
       if (request.purpose === 'session') {
         this.beginSession({ ...this.state.config, n: request.n })
       } else {
-        const playing = { purpose: 'test', phase: 'playing' } as const
+        const playing = { ...request, phase: 'playing' } as const
         this.update({ audio: playing })
         if (this.state.audio !== playing) return
-        this.player.play('B', () => {
-          if (this.state.audio === playing) this.update({ audio: { purpose: 'test', phase: 'success' } })
+        this.player.play(request.letter, () => {
+          if (this.state.audio === playing) this.update({ audio: { ...request, phase: 'success' } })
         })
       }
     } catch (error) {
@@ -134,7 +141,7 @@ export class TrainingController {
     }
     this.player.stop()
     if (audio.phase === 'playing') {
-      this.update({ audio: { purpose: 'test', phase: 'error', code: reason === 'audio' ? 'blocked' : 'interrupted' } })
+      this.update({ audio: { ...audio, phase: 'error', code: reason === 'audio' ? 'blocked' : 'interrupted' } })
     } else if (audio.phase === 'loading' && reason === 'audio') {
       this.update({ audio: { ...audio, phase: 'error', code: 'blocked' } })
     } else if (audio.phase === 'loading' || audio.phase === 'success') {

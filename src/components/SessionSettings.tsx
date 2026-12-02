@@ -1,12 +1,12 @@
-import type { ReactNode } from 'react'
-import { GRID_SIZES, MAX_N, MIN_N, TRIAL_MS_OPTIONS, type SessionConfig } from '../game/config'
+import { useId, useState, type ReactNode } from 'react'
+import { GRID_SIZES, LETTERS, MAX_N, MIN_N, TRIAL_MS_OPTIONS, type Letter, type SessionConfig } from '../game/config'
 import type { Messages } from '../i18n'
 
 interface SessionSettingsProps {
   config: SessionConfig
   locked: boolean
   onChange: (next: SessionConfig) => void
-  onTestSound: () => void
+  onTestSound: (letter?: Letter) => void
   feedback: ReactNode
   t: Messages
 }
@@ -25,6 +25,35 @@ function Stepper({ decreaseLabel, increaseLabel, onDecrease, onIncrease, childre
       <button aria-label={decreaseLabel} disabled={!onDecrease} onClick={onDecrease}>−</button>
       {children}
       <button aria-label={increaseLabel} disabled={!onIncrease} onClick={onIncrease}>+</button>
+    </div>
+  )
+}
+
+function SoundCheck({ locked, onTestSound, feedback, t }: Pick<SessionSettingsProps, 'locked' | 'onTestSound' | 'feedback' | 't'>) {
+  const [expanded, setExpanded] = useState(false)
+  const samplesId = useId()
+
+  return (
+    <div className="sound-check">
+      <div>
+        <div className="sound-actions">
+          <button className="text-button" disabled={locked} onClick={() => onTestSound()}>
+            <span aria-hidden="true">♫ </span>{t.testSound}
+          </button>
+          <button className="text-button" disabled={locked} aria-expanded={expanded} aria-controls={samplesId}
+            onClick={() => setExpanded(!expanded)}>
+            {t.hearLetters}<span aria-hidden="true">{expanded ? ' ▴' : ' ▾'}</span>
+          </button>
+        </div>
+        <div id={samplesId} className="letter-samples" hidden={!expanded} role="group" aria-label={t.hearLetters}>
+          {LETTERS.map(letter => (
+            <button key={letter} disabled={locked} aria-label={t.playLetter(letter)} onClick={() => onTestSound(letter)}>
+              {letter}
+            </button>
+          ))}
+        </div>
+      </div>
+      {feedback}
     </div>
   )
 }
@@ -93,12 +122,7 @@ export function SessionSettings({ config, locked, onChange, onTestSound, feedbac
         <span>{t.liveFeedback}<small>{t.feedbackHint}</small></span>
       </label>
       {config.mode === 'dual' ? (
-        <div className="sound-check">
-          <button className="text-button" disabled={locked} onClick={onTestSound}>
-            <span aria-hidden="true">♫ </span>{t.testSound}
-          </button>
-          {feedback}
-        </div>
+        <SoundCheck locked={locked} onTestSound={onTestSound} feedback={feedback} t={t} />
       ) : feedback}
       <div className="settings-note">
         <strong>{t.smallSteps}</strong>

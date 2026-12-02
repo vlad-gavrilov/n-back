@@ -27,6 +27,64 @@ function setup() {
 
 afterEach(() => vi.useRealTimers())
 
+it('plays only the latest letter when a new preview replaces a pending one', async () => {
+  const { trainer, player } = setup()
+  const pending = deferred()
+  player.prepare.mockReturnValueOnce(pending.promise)
+  const first = trainer.testSound('Q')
+  const signal = player.prepare.mock.calls[0][0]
+  await trainer.testSound('W')
+  pending.resolve()
+  await first
+  expect(signal?.aborted).toBe(true)
+  expect(player.play).toHaveBeenCalledExactlyOnceWith('W', expect.any(Function))
+  player.play.mock.lastCall?.[1]?.()
+  expect(trainer.getSnapshot().audio).toMatchObject({ phase: 'success', letter: 'W' })
+})
+
+it('retries the selected letter after an interruption without starting a round', async () => {
+  const { trainer, player } = setup()
+  await trainer.testSound('R')
+  player.onInterrupted()
+  expect(trainer.getSnapshot().audio).toMatchObject({ phase: 'error', letter: 'R', code: 'blocked' })
+  await trainer.retry()
+  expect(player.play).toHaveBeenLastCalledWith('R', expect.any(Function))
+  expect(trainer.getSnapshot().view.phase).toBe('idle')
+})
+
+it('stops the current letter before playing another or preparing a round', async () => {
+  const { trainer, player } = setup()
+  await trainer.testSound('H')
+  const finishOld = player.play.mock.lastCall?.[1]
+  player.stop.mockClear()
+  await trainer.testSound('J')
+  expect(player.stop).toHaveBeenCalledOnce()
+  finishOld?.()
+  expect(trainer.getSnapshot().audio).toMatchObject({ phase: 'playing', letter: 'J' })
+  const finishLast = player.play.mock.lastCall?.[1]
+  const loadingRound = deferred()
+  player.prepare.mockReturnValueOnce(loadingRound.promise)
+  const round = trainer.start()
+  expect(player.stop).toHaveBeenCalledTimes(2)
+  finishLast?.()
+  expect(trainer.getSnapshot().audio).toMatchObject({ purpose: 'session', phase: 'loading' })
+  loadingRound.resolve()
+  await round
+  expect(trainer.getSnapshot()).toMatchObject({ audio: { phase: 'idle' }, view: { phase: 'countdown' } })
+})
+
+it('starts the round immediately when a selected letter is still loading', async () => {
+  const { trainer, player } = setup()
+  const pending = deferred()
+  player.prepare.mockReturnValueOnce(pending.promise)
+  const preview = trainer.testSound('M')
+  await trainer.start()
+  pending.resolve()
+  await preview
+  expect(trainer.getSnapshot().view.phase).toBe('countdown')
+  expect(player.play).not.toHaveBeenCalled()
+})
+
 it('keeps a new Visual round when a cancelled Dual preparation finishes', async () => {
   const { trainer, player } = setup()
   const slow = deferred()

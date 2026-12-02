@@ -16,6 +16,7 @@ export const DEFAULT_TRIAL_MS = 3000
 export const SCORED_TRIALS = 20
 export const CUE_MS = 500
 export const LETTERS = ['B', 'F', 'H', 'J', 'M', 'Q', 'R', 'W'] as const
+export type Letter = (typeof LETTERS)[number]
 
 export const DEFAULT_CONFIG: Readonly<SessionConfig> = {
   mode: 'visual',

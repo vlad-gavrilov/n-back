@@ -33,6 +33,12 @@ export const en = {
   liveFeedback: 'Live feedback',
   feedbackHint: 'See how each answer lands',
   testSound: 'Test sound',
+  hearLetters: 'Hear the letters',
+  playLetter: (letter: string) => `Play letter ${letter}`,
+  letterPreparing: (letter: string) => `Loading ${letter}…`,
+  letterPlaying: (letter: string) => `Playing ${letter}…`,
+  letterPlayed: (letter: string) => `Played ${letter}.`,
+  letterError: (letter: string, message: string) => `Letter ${letter}. ${message}`,
   smallSteps: 'One small step at a time.',
 
   soundTestPreparing: 'Preparing test sound…',
