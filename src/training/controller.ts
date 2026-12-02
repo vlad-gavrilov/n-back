@@ -77,6 +77,13 @@ export class TrainingController {
     else this.beginSession(config)
   }
 
+  switchSoundMode = async (): Promise<void> => {
+    const { config } = this.state
+    if (this.locked || config.mode === 'visual') return
+    this.configure({ ...config, mode: config.mode === 'dual' ? 'audio' : 'dual' })
+    await this.start()
+  }
+
   testSound = async (letter?: Letter): Promise<void> => {
     if (this.locked || !usesAudio(this.state.config)) return
     await this.prepare({ purpose: letter ? 'sample' : 'test', letter: letter ?? 'B' })

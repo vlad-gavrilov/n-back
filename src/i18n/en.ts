@@ -69,6 +69,8 @@ export const en = {
 
   continueAt: (n: number) => `Continue at ${n}-back`,
   repeat: (n: number) => `Repeat ${n}-back`,
+  practiceAudio: 'Practice audio only',
+  playDual: 'Play Dual',
   adjust: 'Adjust session',
   gameControls: 'Game controls. Space to respond in single-channel modes. F for position and J for audio in Dual.',
   field: (n: number) => `${n} by ${n} stimulus field`,

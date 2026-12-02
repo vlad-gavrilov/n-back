@@ -42,13 +42,19 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, fee
     if (view.phase === 'interrupted') interruptionHeading.current?.focus()
   }, [view.phase])
 
+  const switchAction = config.mode !== 'visual' && (
+    <button className="secondary-button" disabled={busy} onClick={controller.switchSoundMode}>
+      {config.mode === 'dual' ? t.practiceAudio : t.playDual}
+    </button>
+  )
+
   function roundContent() {
     if (view.phase === 'complete') {
-      return <RoundResult config={config} result={view.result} busy={busy} onStart={controller.start} onAdjust={openSettings} t={t} />
+      return <RoundResult config={config} result={view.result} busy={busy} switchAction={switchAction} onStart={controller.start} onAdjust={openSettings} t={t} />
     }
     if (view.phase === 'interrupted') {
       return <InterruptionCard reason={view.reason} headingRef={interruptionHeading} busy={busy}
-        preparingSession={preparingSession} onStart={controller.start} t={t} />
+        switchAction={config.mode === 'audio' && switchAction} preparingSession={preparingSession} onStart={controller.start} t={t} />
     }
     return (
       <GameBoard config={config} view={view} boardRef={board} onAnswer={controller.respond} t={t}>
