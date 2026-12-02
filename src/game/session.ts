@@ -1,4 +1,4 @@
-import { CUE_MS, TRIAL_MS_OPTIONS, type Channel, type SessionConfig } from './config'
+import { activeChannels, CUE_MS, TRIAL_MS_OPTIONS, type Channel, type Letter, type SessionConfig } from './config'
 import { scoreRound, type ChannelResponse, type SessionResult } from './scoring'
 import { generateTrials, isTarget, type Trial } from './sequence'
 
@@ -51,6 +51,7 @@ interface TrialWindow {
 
 interface Round {
   active: true
+  presentingCue: boolean
   firstTrialAt: number
   windows: TrialWindow[]
   responses: ChannelResponse[]
@@ -65,7 +66,7 @@ export class Session {
   constructor(
     readonly config: SessionConfig,
     private readonly changed: (view: SessionView) => void,
-    private readonly play: (letter: string) => void,
+    private readonly play: (letter: Letter) => void,
     private readonly stopSound: () => void,
     private readonly clock: Clock = browserClock,
     private readonly random = Math.random,
@@ -77,6 +78,7 @@ export class Session {
     const now = this.clock.now()
     const round: Round = {
       active: true,
+      presentingCue: false,
       firstTrialAt: now + COUNTDOWN_SECONDS * SECOND_MS,
       windows: [],
       responses: [],
@@ -89,7 +91,7 @@ export class Session {
   respond(channel: Channel, occurredAt?: number): void {
     const { round, view } = this
     if (!round.active || view.phase !== 'running') return
-    if (channel === 'audio' && this.config.mode !== 'dual') return
+    if (!activeChannels(this.config.mode).includes(channel)) return
 
     const now = this.clock.now()
     const pressedAt = occurredAt === undefined ? now : occurredAt
@@ -151,7 +153,7 @@ export class Session {
 
     const boundary = round.windows[this.view.index]?.deadline ?? round.firstTrialAt
     if (now >= boundary) {
-      if (now - boundary > MAX_LATENESS_MS || this.view.cue !== null) {
+      if (now - boundary > MAX_LATENESS_MS || round.presentingCue) {
         this.interrupt('timing')
         return
       }
@@ -166,7 +168,8 @@ export class Session {
     }
 
     const lastTrial = this.view.index === this.trials.length - 1
-    this.publish({ ...this.view, cue: null })
+    round.presentingCue = false
+    if (this.view.cue !== null) this.publish({ ...this.view, cue: null })
     // A late onset and a late clear can consume most of the same blank interval.
     const nextAt = lastTrial ? boundary : Math.max(boundary, this.clock.now() + MIN_BLANK_MS)
     this.schedule(round, nextAt)
@@ -180,11 +183,12 @@ export class Session {
       ? now + trialMs
       : round.firstTrialAt + (index + 1) * trialMs
     round.windows.push({ shownAt: now, deadline })
+    round.presentingCue = true
     this.publish({
       phase: index < this.config.n ? 'warmup' : 'running',
       countdown: 0,
       index,
-      cue: trial.position,
+      cue: trial.position ?? null,
       answered: {},
     })
     if (this.round === round && trial.letter) this.play(trial.letter)

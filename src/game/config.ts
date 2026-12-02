@@ -1,11 +1,21 @@
 export type Channel = 'visual' | 'audio'
 
 export interface SessionConfig {
-  mode: 'visual' | 'dual'
+  mode: Channel | 'dual'
   n: number
   gridSize: number
   liveFeedback: boolean
   trialMs: number
+}
+
+const CHANNELS_BY_MODE: Record<SessionConfig['mode'], readonly Channel[]> = {
+  visual: ['visual'],
+  audio: ['audio'],
+  dual: ['visual', 'audio'],
+}
+
+export function activeChannels(mode: SessionConfig['mode']): readonly Channel[] {
+  return CHANNELS_BY_MODE[mode]
 }
 
 export const MIN_N = 1
@@ -32,7 +42,7 @@ export function isFixationCell(gridSize: number, index: number): boolean {
 
 export function assertSupportedConfig({ mode, n, gridSize, trialMs }: SessionConfig): void {
   if (
-    (mode !== 'visual' && mode !== 'dual') ||
+    !Object.hasOwn(CHANNELS_BY_MODE, mode) ||
     !Number.isInteger(n) || n < MIN_N || n > MAX_N ||
     !GRID_SIZES.includes(gridSize) ||
     !TRIAL_MS_OPTIONS.includes(trialMs)

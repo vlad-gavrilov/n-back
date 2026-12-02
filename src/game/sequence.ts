@@ -1,11 +1,11 @@
 import {
-  assertSupportedConfig, isFixationCell, LETTERS, SCORED_TRIALS,
-  type Channel, type SessionConfig,
+  activeChannels, assertSupportedConfig, isFixationCell, LETTERS, SCORED_TRIALS,
+  type Channel, type Letter, type SessionConfig,
 } from './config'
 
 export interface Trial {
-  position: number
-  letter?: string
+  position?: number
+  letter?: Letter
 }
 
 type Target = Channel | 'both' | 'none'
@@ -24,7 +24,7 @@ export function seededRandom(seed: number): () => number {
 
 function shuffledTargets(mode: SessionConfig['mode'], random: () => number): Target[] {
   const targets = Array<Target>(SCORED_TRIALS).fill('none')
-  targets.fill('visual', 0, TARGETS_PER_CHANNEL)
+  targets.fill(mode === 'dual' ? 'visual' : mode, 0, TARGETS_PER_CHANNEL)
   if (mode === 'dual') {
     const audioOnly = TARGETS_PER_CHANNEL - SHARED_TARGETS
     targets.fill('both', 0, SHARED_TARGETS)
@@ -48,6 +48,7 @@ function pickExcept<T>(choices: readonly T[], excluded: T | undefined, random: (
 export function generateTrials(config: SessionConfig, random = Math.random): Trial[] {
   assertSupportedConfig(config)
   const { mode, n, gridSize } = config
+  const channels = activeChannels(mode)
   const positions = Array.from({ length: gridSize ** 2 }, (_, index) => index)
     .filter(index => !isFixationCell(gridSize, index))
   const targets = shuffledTargets(mode, random)
@@ -56,12 +57,13 @@ export function generateTrials(config: SessionConfig, random = Math.random): Tri
   for (let index = 0; index < n + SCORED_TRIALS; index++) {
     const previous = trials[index - n]
     const target = targets[index - n]
-    const trial: Trial = {
-      position: target === 'visual' || target === 'both'
+    const trial: Trial = {}
+    if (channels.includes('visual')) {
+      trial.position = target === 'visual' || target === 'both'
         ? previous.position
-        : pickExcept(positions, previous?.position, random),
+        : pickExcept(positions, previous?.position, random)
     }
-    if (mode === 'dual') {
+    if (channels.includes('audio')) {
       trial.letter = target === 'audio' || target === 'both'
         ? previous.letter
         : pickExcept(LETTERS, previous?.letter, random)
@@ -76,6 +78,6 @@ export function isTarget(trials: readonly Trial[], index: number, n: number, cha
   const current = trials[index]
   const previous = trials[index - n]
   return channel === 'visual'
-    ? current.position === previous.position
+    ? current.position !== undefined && current.position === previous.position
     : current.letter !== undefined && current.letter === previous.letter
 }

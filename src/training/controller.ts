@@ -1,5 +1,5 @@
 import { AudioPlayer, AudioPreparationError, type AudioErrorCode } from '../audio/player'
-import { assertSupportedConfig, DEFAULT_CONFIG, type Channel, type Letter, type SessionConfig } from '../game/config'
+import { activeChannels, assertSupportedConfig, DEFAULT_CONFIG, type Channel, type Letter, type SessionConfig } from '../game/config'
 import { createIdleView, isSessionActive, Session, type InterruptionReason, type SessionView } from '../game/session'
 
 type PreviewRequest = { purpose: 'sample' | 'test'; letter: Letter }
@@ -26,6 +26,10 @@ export function audioLocksControls(audio: AudioState): boolean {
 function sameConfig(a: SessionConfig, b: SessionConfig): boolean {
   return a.mode === b.mode && a.n === b.n && a.gridSize === b.gridSize &&
     a.trialMs === b.trialMs && a.liveFeedback === b.liveFeedback
+}
+
+function usesAudio(config: SessionConfig): boolean {
+  return activeChannels(config.mode).includes('audio')
 }
 
 export class TrainingController {
@@ -55,7 +59,7 @@ export class TrainingController {
     assertSupportedConfig(config)
     this.cancelPreparation()
     this.session?.stop()
-    if (this.state.config.mode === 'dual' && config.mode === 'visual') this.player.dispose()
+    if (usesAudio(this.state.config) && !usesAudio(config)) this.player.dispose()
     else if (!this.session) this.player.stop()
     this.session = undefined
     this.update({ config: { ...config }, view: createIdleView(), audio: idleAudio })
@@ -69,12 +73,12 @@ export class TrainingController {
     if (this.locked) return
     const config = { ...this.state.config, n }
     assertSupportedConfig(config)
-    if (config.mode === 'dual') await this.prepare({ purpose: 'session', n })
+    if (usesAudio(config)) await this.prepare({ purpose: 'session', n })
     else this.beginSession(config)
   }
 
   testSound = async (letter?: Letter): Promise<void> => {
-    if (this.locked || this.state.config.mode !== 'dual') return
+    if (this.locked || !usesAudio(this.state.config)) return
     await this.prepare({ purpose: letter ? 'sample' : 'test', letter: letter ?? 'B' })
   }
 
@@ -133,7 +137,7 @@ export class TrainingController {
 
   interrupt(reason: InterruptionReason): void {
     const { config, audio } = this.state
-    if (reason === 'audio' && config.mode !== 'dual') return
+    if (reason === 'audio' && !usesAudio(config)) return
     this.cancelPreparation()
     if (this.session) {
       this.session.interrupt(reason)

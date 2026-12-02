@@ -2,8 +2,6 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { DEFAULT_CONFIG } from '../game/config'
 import { TrainingController } from './controller'
 
-const dual = { ...DEFAULT_CONFIG, mode: 'dual' } as const
-
 function deferred() {
   let resolve!: () => void
   let reject!: (reason: Error) => void
@@ -11,7 +9,7 @@ function deferred() {
   return { promise, resolve, reject }
 }
 
-function setup() {
+function setup(mode: 'dual' | 'audio' = 'dual') {
   vi.useFakeTimers()
   const player = {
     prepare: vi.fn<(signal?: AbortSignal) => Promise<void>>().mockResolvedValue(undefined),
@@ -21,7 +19,7 @@ function setup() {
     onInterrupted: () => {},
   }
   const trainer = new TrainingController(player)
-  trainer.configure(dual)
+  trainer.configure({ ...DEFAULT_CONFIG, mode })
   return { trainer, player }
 }
 
@@ -42,8 +40,8 @@ it('plays only the latest letter when a new preview replaces a pending one', asy
   expect(trainer.getSnapshot().audio).toMatchObject({ phase: 'success', letter: 'W' })
 })
 
-it('retries the selected letter after an interruption without starting a round', async () => {
-  const { trainer, player } = setup()
+it.each(['dual', 'audio'] as const)('retries the selected letter after an interruption without starting a round (%s)', async mode => {
+  const { trainer, player } = setup(mode)
   await trainer.testSound('R')
   player.onInterrupted()
   expect(trainer.getSnapshot().audio).toMatchObject({ phase: 'error', letter: 'R', code: 'blocked' })
@@ -128,8 +126,8 @@ it('lets the user retry a sound test interrupted as the sample starts', async ()
   expect(trainer.getSnapshot()).toMatchObject({ audio: { phase: 'success' }, view: { phase: 'idle' } })
 })
 
-it('retains the failed level while the user leaves the page to restore audio', async () => {
-  const { trainer, player } = setup()
+it.each(['dual', 'audio'] as const)('retains the failed level while the user leaves the page to restore audio (%s)', async mode => {
+  const { trainer, player } = setup(mode)
   const preparing = deferred()
   player.prepare.mockReturnValueOnce(preparing.promise)
   const start = trainer.start(3)
@@ -192,4 +190,23 @@ it('disposes pending work without publishing a late countdown', async () => {
   expect(player.dispose).toHaveBeenCalledOnce()
   expect(trainer.getSnapshot()).toMatchObject({ audio: { phase: 'idle' }, view: { phase: 'idle' } })
   expect(vi.getTimerCount()).toBe(0)
+})
+
+it('interrupts an Audio round when sound becomes unavailable during playback', async () => {
+  const { trainer, player } = setup('audio')
+  await trainer.start()
+  await vi.advanceTimersByTimeAsync(3000)
+  expect(trainer.getSnapshot().view).toMatchObject({ phase: 'warmup', cue: null })
+  player.onInterrupted()
+  expect(trainer.getSnapshot().view).toMatchObject({ phase: 'interrupted', reason: 'audio' })
+})
+
+it('retains sound resources across Audio and Dual and releases them when returning to Visual', async () => {
+  const { trainer, player } = setup('audio')
+  await trainer.testSound('W')
+  trainer.configure({ ...DEFAULT_CONFIG, mode: 'dual' })
+  trainer.configure({ ...DEFAULT_CONFIG, mode: 'audio' })
+  expect(player.dispose).not.toHaveBeenCalled()
+  trainer.configure(DEFAULT_CONFIG)
+  expect(player.dispose).toHaveBeenCalledOnce()
 })

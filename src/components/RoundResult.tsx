@@ -47,7 +47,7 @@ export function RoundResult({ config, result, busy, onStart, onAdjust, t }: Roun
         <p>{t.scoreHint}</p>
       </div>
       <div className="stats-grid">
-        <ChannelStats label={t.position} result={result.visual} t={t} />
+        {result.visual && <ChannelStats label={t.position} result={result.visual} t={t} />}
         {result.audio && <ChannelStats label={t.audio} result={result.audio} t={t} />}
       </div>
       <div className="result-actions">
