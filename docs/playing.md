@@ -4,7 +4,7 @@
 
 Under **Channels**, select **Visual** to match positions, **Audio** to match spoken letters, or both for Dual. A checkmark shows each active channel. Pressing the last active channel keeps it selected. To switch between single-channel modes, turn the other channel on first. In Audio mode, the field shows a stationary center mark.
 
-Set N from 1 to 9, choose a field from 2×2 to 6×6 and pick a trial interval from 1 to 6 seconds. With live feedback off, the game confirms each response with **Registered** and shows the score at the end. For the scoring formula and how the game recommends the next level, see [Exercise parameters and research](research.md).
+Set N from 1 to 9 and pick a trial interval from 1 to 6 seconds. With live feedback off, the game confirms each response with **Registered** and shows the score at the end. The bottom of the settings panel holds the controls for your selected channels. With **Visual** enabled, you can choose a field from 2×2 to 6×6 there. For the scoring formula and how the game recommends the next level, see [Exercise parameters and research](research.md).
 
 On desktop, settings sit to the left of the field. Open **Session settings** beside the heading on screens up to 864 px wide or in landscape windows up to 560 px tall. During a round, progress and **Stop** share the row above the field. After warm-up, the single response button spans the field in Visual and Audio. In Dual mode, **Position** and **Audio** share the row equally. In landscape windows 350 px tall or shorter, the response buttons move beside the field so you can play without scrolling.
 
@@ -26,7 +26,7 @@ Space on a focused link still answers a single-channel trial. Enter follows the 
 
 ## Sound and interruptions
 
-When **Audio** is checked, **Test sound** plays one letter. Open **Hear the letters** to hear any of the eight recordings. Choosing another letter replaces the previous sample. A success message appears when playback finishes. If the sample fails, **Try again** replays it with settings still open. You can also switch to Visual. If you close mobile settings while the sample is loading, the test continues and its status moves to the main screen. Retrying a failed round start closes settings and prepares that round.
+With **Audio** enabled, **Test sound** plays one letter. Open **Letters** to hear any of the eight recordings. Choosing another letter replaces the previous sample. A success message appears when playback finishes. If the sample fails, **Try again** replays it with settings still open. You can also switch to Visual. If you close mobile settings while the sample is loading, the test continues and its status moves to the main screen. Retrying a failed round start closes settings and prepares that round.
 
 Switching away from the page, rotating the screen or a timing interruption ends the round without a score. Losing sound also ends an Audio or Dual round. The interruption card explains what happened. Choose **Start fresh** when you are ready for a new round.
 

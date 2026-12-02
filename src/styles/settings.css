@@ -3,9 +3,50 @@
   padding-right: 30px;
 }
 
-.settings fieldset,
-.settings .select-label {
-  margin-bottom: min(28px,var(--desktop-spacing));
+.session-settings {
+  display: grid;
+  gap: clamp(12px, 2dvh, 22px);
+}
+
+.session-settings fieldset {
+  margin: 0;
+}
+
+.settings .session-settings {
+  --rail-spacing: calc(var(--desktop-spacing) - 4px);
+  gap: clamp(8px, var(--rail-spacing), 22px);
+}
+
+.settings .session-settings legend {
+  margin-bottom: clamp(6px, var(--rail-spacing), 12px);
+}
+
+.channel-options {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* Keep the footer and the page's scroll position steady when just one tool is visible. */
+.settings .channel-options {
+  font-size: 13px;
+  line-height: 1.7;
+  grid-template-rows: minmax(44px, auto) minmax(calc(44px + 1lh), auto);
+}
+
+.settings .channel-options > :only-child {
+  grid-row: 1 / -1;
+  align-self: start;
+}
+
+/* Keep the controls under the pointer while the selected channels change the dialog height. */
+dialog:has(> .session-settings) {
+  --settings-top: max(env(safe-area-inset-top), clamp(20px, 5dvh, 56px));
+  margin-block: var(--settings-top) auto;
+  max-height: calc(100dvh - var(--settings-top) - max(20px, env(safe-area-inset-bottom)));
+  scrollbar-gutter: stable both-edges;
 }
 
 .section-heading {
@@ -51,15 +92,17 @@
 }
 
 .select-label {
-  display: block;
-  margin-bottom: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(88px, 40%);
+  align-items: center;
+  gap: 8px;
+  margin: 0;
 }
 
 .select-label select {
   display: block;
   width: 100%;
-  margin-top: 12px;
-  min-height: 48px;
+  min-height: 44px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -155,12 +198,6 @@
   line-height: 1.6;
 }
 
-.settings-note {
-  border-top: 1px solid var(--line);
-  margin-top: 16px;
-  padding-top: 4px;
-}
-
 .practice-toggle {
   display: flex;
   align-items: center;
@@ -174,7 +211,7 @@
   font-weight: 700;
 }
 
-.practice-toggle::after {
+.disclosure::after {
   content: '';
   flex: none;
   width: 7px;
@@ -184,7 +221,7 @@
   transform: translateY(-2px) rotate(45deg);
 }
 
-.practice-toggle[aria-expanded=true]::after {
+.disclosure[aria-expanded=true]::after {
   transform: translateY(2px) rotate(225deg);
 }
 

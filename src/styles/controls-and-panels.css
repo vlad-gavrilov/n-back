@@ -317,10 +317,28 @@ dialog::backdrop {
 }
 
 .sound-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 8px;
+}
+
+.sound-actions button {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0 6px;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sound-actions button[aria-expanded=true] {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .letter-samples:not([hidden]) {
@@ -335,10 +353,6 @@ dialog::backdrop {
   border-radius: 8px;
   background: var(--surface);
   font-weight: 600;
-}
-
-.sound-check + .settings-note {
-  margin-top: 8px;
 }
 
 .audio-feedback {

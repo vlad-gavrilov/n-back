@@ -91,3 +91,124 @@ for (const width of [865, 320]) {
     })
   }
 }
+
+for (const [width, height] of [[1024, 850], [390, 932], [375, 560]]) {
+  test(`shared settings stay in place when channels change at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    const compact = width < 865
+    if (compact) await page.getByRole('button', { name: 'Session settings' }).click()
+    const settings = compact ? page.getByRole('dialog') : page.locator('aside.settings')
+    await page.evaluate(() => document.fonts.ready)
+
+    const channels = settings.getByRole('group', { name: 'Channels' })
+    const visual = channels.getByRole('button', { name: 'Visual' })
+    const audio = channels.getByRole('button', { name: 'Audio' })
+    const grid = settings.getByRole('combobox', { name: 'Field size' })
+    const sound = settings.getByRole('button', { name: 'Test sound' })
+    if (height === 560) {
+      // Start partway down the sheet with both switches visible, as after a short swipe.
+      await settings.evaluate(panel => {
+        const buttons = panel.querySelector('.mode-choices')!.getBoundingClientRect()
+        panel.scrollTop += Math.max(24, buttons.bottom - panel.getBoundingClientRect().bottom + 24)
+      })
+      expect(await settings.evaluate(panel => panel.scrollTop)).toBeGreaterThan(0)
+    }
+
+    const measure = () => settings.evaluate(panel => {
+      const shared = [...panel.querySelectorAll('h2, .mode-choices button, .stepper, .check-label input, .practice-toggle')]
+      const conditional = [...panel.querySelectorAll('select, .sound-actions button')]
+      return {
+        positions: shared.map(control => {
+          const { x, y } = control.getBoundingClientRect()
+          return { control: control.getAttribute('aria-label') ?? control.textContent?.trim(), x, y }
+        }),
+        scroll: panel.scrollTop,
+        overflow: panel.scrollWidth > panel.clientWidth || document.documentElement.scrollWidth > innerWidth,
+        sharedFirst: shared.every(control => conditional.every(dependent =>
+          Boolean(control.compareDocumentPosition(dependent) & Node.DOCUMENT_POSITION_FOLLOWING))),
+      }
+    })
+    const initial = await measure()
+    for (const [button, hasGrid, hasSound] of [
+      [audio, true, true], [visual, false, true], [visual, true, true], [audio, true, false],
+    ] as const) {
+      // A real click at the visible row avoids the test runner scrolling the panel between samples.
+      const box = (await button.boundingBox())!
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      await expect(grid).toBeVisible({ visible: hasGrid })
+      await expect(sound).toBeVisible({ visible: hasSound })
+      const current = await measure()
+      expect(current.positions).toEqual(initial.positions)
+      expect(current.scroll).toBe(initial.scroll)
+      expect(current.overflow).toBe(false)
+      expect(current.sharedFirst, 'shared controls precede channel-specific controls in DOM order').toBe(true)
+    }
+  })
+}
+
+test('switching from Dual to Audio at the bottom of the desktop page preserves the scroll position', async ({ page }) => {
+  await page.setViewportSize({ width: 865, height: 700 })
+  await page.addInitScript(() => localStorage.setItem('nback-locale', 'ru'))
+  await page.goto('/')
+  const channels = page.getByRole('group', { name: 'Каналы', exact: true })
+  const audio = channels.getByRole('button', { name: 'Аудио' })
+  const visual = channels.getByRole('button', { name: 'Визуальный' })
+  await audio.click()
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    window.scrollTo(0, document.documentElement.scrollHeight)
+  })
+  const measure = () => audio.evaluate(button => ({
+    scroll: window.scrollY,
+    audioTop: button.getBoundingClientRect().top,
+    footerTop: document.querySelector('footer')!.getBoundingClientRect().top,
+  }))
+  const before = await measure()
+  expect(before.scroll).toBeGreaterThan(0)
+  const box = (await visual.boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(visual).toHaveAttribute('aria-pressed', 'false')
+  await expect(audio).toHaveAttribute('aria-pressed', 'true')
+  expect(await measure()).toEqual(before)
+})
+
+for (const expandedLetters of [false, true]) {
+  const change = expandedLetters ? 'disable Audio with letters expanded' : 'disable Visual at the bottom'
+  test(`switching channels in a scrolled mobile dialog preserves position: ${change}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.addInitScript(() => localStorage.setItem('nback-locale', 'ru'))
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Настройки раунда' }).click()
+    const dialog = page.getByRole('dialog')
+    const channels = dialog.getByRole('group', { name: 'Каналы' })
+    const audio = channels.getByRole('button', { name: 'Аудио' })
+    const visual = channels.getByRole('button', { name: 'Визуальный' })
+    await audio.click()
+    if (expandedLetters) {
+      await dialog.getByRole('button', { name: 'Послушать буквы' }).click()
+      await expect(dialog.getByRole('group', { name: 'Послушать буквы' })).toBeVisible()
+    }
+    const target = expandedLetters ? audio : visual
+    const point = await target.evaluate(async (button, expanded) => {
+      await document.fonts.ready
+      const panel = button.closest('dialog')!
+      panel.scrollTop = panel.scrollHeight
+      const edge = panel.getBoundingClientRect().top + panel.clientTop
+      // With samples expanded, scroll up just enough to reach the Audio switch.
+      if (expanded) panel.scrollTop += Math.min(0, button.getBoundingClientRect().bottom - edge - 16)
+      const box = button.getBoundingClientRect()
+      return { x: box.left + box.width / 2, y: (Math.max(edge, box.top) + box.bottom) / 2 }
+    }, expandedLetters)
+    const measure = () => target.evaluate(button => {
+      const panel = button.closest('dialog')!
+      return { scroll: panel.scrollTop, buttonTop: button.getBoundingClientRect().top, dialogTop: panel.getBoundingClientRect().top }
+    })
+    const before = await measure()
+    expect(before.scroll).toBeGreaterThan(0)
+    await page.mouse.click(point.x, point.y)
+    await expect(target).toHaveAttribute('aria-pressed', 'false')
+    await expect(expandedLetters ? visual : audio).toHaveAttribute('aria-pressed', 'true')
+    expect(await measure()).toEqual(before)
+  })
+}

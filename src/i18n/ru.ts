@@ -36,6 +36,7 @@ export const ru: Messages = {
   feedbackHint: 'Показывать результат каждого нажатия',
   testSound: 'Проверить звук',
   hearLetters: 'Послушать буквы',
+  letters: 'Буквы',
   playLetter: letter => `Послушать букву ${letter}`,
   letterPreparing: letter => `Загрузка ${letter}…`,
   letterPlaying: letter => `Звучит ${letter}…`,

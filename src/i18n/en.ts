@@ -35,6 +35,7 @@ export const en = {
   feedbackHint: 'See how each answer lands',
   testSound: 'Test sound',
   hearLetters: 'Hear the letters',
+  letters: 'Letters',
   playLetter: (letter: string) => `Play letter ${letter}`,
   letterPreparing: (letter: string) => `Loading ${letter}…`,
   letterPlaying: (letter: string) => `Playing ${letter}…`,

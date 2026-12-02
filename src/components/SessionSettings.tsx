@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { activeChannels, GRID_SIZES, LETTERS, MAX_N, MIN_N, TRIAL_MS_OPTIONS, type Channel, type Letter, type SessionConfig } from '../game/config'
 import type { Messages } from '../i18n'
 
@@ -38,12 +38,12 @@ function SoundCheck({ locked, onTestSound, feedback, t }: Pick<SessionSettingsPr
     <div className="sound-check">
       <div>
         <div className="sound-actions">
-          <button className="text-button" disabled={locked} onClick={() => onTestSound()}>
-            <span aria-hidden="true">♫ </span>{t.testSound}
+          <button disabled={locked} onClick={() => onTestSound()}>
+            {t.testSound}
           </button>
-          <button className="text-button" disabled={locked} aria-expanded={expanded} aria-controls={samplesId}
+          <button className="disclosure" disabled={locked} aria-label={t.hearLetters} aria-expanded={expanded} aria-controls={samplesId}
             onClick={() => setExpanded(!expanded)}>
-            {t.hearLetters}<span aria-hidden="true">{expanded ? ' ▴' : ' ▾'}</span>
+            {t.letters}
           </button>
         </div>
         <div id={samplesId} className="letter-samples" hidden={!expanded} role="group" aria-label={t.hearLetters}>
@@ -70,7 +70,7 @@ function PracticeChooser({ locked, onPractice, t, n }: Pick<SessionSettingsProps
 
   return (
     <div className="settings-note">
-      <button className="practice-toggle" disabled={locked} aria-expanded={expanded} aria-controls={choicesId}
+      <button className="practice-toggle disclosure" disabled={locked} aria-expanded={expanded} aria-controls={choicesId}
         onClick={() => setExpanded(!expanded)}>
         {t.practiceNear}
       </button>
@@ -87,20 +87,41 @@ function PracticeChooser({ locked, onPractice, t, n }: Pick<SessionSettingsProps
 
 export function SessionSettings({ config, locked, onChange, onTestSound, onPractice, feedback, t }: SessionSettingsProps) {
   const modeHintId = useId()
+  const optionsRef = useRef<HTMLDivElement>(null)
   const channels = activeChannels(config.mode)
   const intervalIndex = TRIAL_MS_OPTIONS.indexOf(config.trialMs)
   const previousInterval = TRIAL_MS_OPTIONS[intervalIndex - 1]
   const nextInterval = TRIAL_MS_OPTIONS[intervalIndex + 1]
   const seconds = config.trialMs / 1000
 
+  useEffect(() => {
+    const options = optionsRef.current
+    if (!options) return
+    const dialog = options.closest('dialog')
+    const scrollTarget = dialog ?? window
+    const releaseScrollSpace = () => {
+      if ((dialog?.scrollTop ?? window.scrollY) <= 0) options.style.removeProperty('min-block-size')
+    }
+    scrollTarget.addEventListener('scroll', releaseScrollSpace, { passive: true })
+    return () => scrollTarget.removeEventListener('scroll', releaseScrollSpace)
+  }, [])
+
   function toggleChannel(channel: Channel) {
     if (config.mode === channel) return
+    const options = optionsRef.current
+    const scroller = options?.closest('dialog') ?? document.scrollingElement
+    if (options && scroller && scroller.scrollTop > 0) {
+      // Shrinking the options past the remaining scroll range would move the button being pressed.
+      const remainingScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop)
+      const minimumHeight = Math.max(0, options.getBoundingClientRect().height - remainingScroll)
+      options.style.minBlockSize = `${minimumHeight}px`
+    }
     const other = channel === 'visual' ? 'audio' : 'visual'
     onChange({ ...config, mode: config.mode === 'dual' ? other : 'dual' })
   }
 
   return (
-    <>
+    <div className="session-settings">
       <fieldset disabled={locked} aria-describedby={modeHintId}>
         <legend>{t.channels}</legend>
         <div className="mode-choices">
@@ -125,19 +146,6 @@ export function SessionSettings({ config, locked, onChange, onTestSound, onPract
         </Stepper>
       </fieldset>
 
-      {config.mode !== 'audio' && (
-        <label className="select-label">
-          {t.fieldSize}
-          <select
-            disabled={locked}
-            value={config.gridSize}
-            onChange={event => onChange({ ...config, gridSize: Number(event.currentTarget.value) })}
-          >
-            {GRID_SIZES.map(size => <option key={size} value={size}>{size} × {size}</option>)}
-          </select>
-        </label>
-      )}
-
       <fieldset disabled={locked}>
         <legend>{t.interval}</legend>
         <Stepper
@@ -159,10 +167,24 @@ export function SessionSettings({ config, locked, onChange, onTestSound, onPract
         />
         <span>{t.liveFeedback}<small>{t.feedbackHint}</small></span>
       </label>
-      {config.mode !== 'visual' ? (
-        <SoundCheck locked={locked} onTestSound={onTestSound} feedback={feedback} t={t} />
-      ) : feedback}
       <PracticeChooser n={config.n} locked={locked} onPractice={onPractice} t={t} />
-    </>
+      <div className="channel-options" ref={optionsRef}>
+        {channels.includes('visual') && (
+          <label className="select-label">
+            {t.fieldSize}
+            <select
+              disabled={locked}
+              value={config.gridSize}
+              onChange={event => onChange({ ...config, gridSize: Number(event.currentTarget.value) })}
+            >
+              {GRID_SIZES.map(size => <option key={size} value={size}>{size} × {size}</option>)}
+            </select>
+          </label>
+        )}
+        {channels.includes('audio') ? (
+          <SoundCheck locked={locked} onTestSound={onTestSound} feedback={feedback} t={t} />
+        ) : feedback}
+      </div>
+    </div>
   )
 }
