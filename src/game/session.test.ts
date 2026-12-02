@@ -40,8 +40,31 @@ describe('session timing', () => {
     advance(6000); expect(s.view.phase).toBe('running'); s.respond('visual'); s.respond('audio'); s.respond('visual'); expect(Object.keys(s.view.answered)).toHaveLength(2)
     advance(501); expect(s.view.cue).toBeNull()
     advance(59498); expect(s.view.phase).toBe('running')
-    s.respond('visual'); advance(20); expect(s.view.phase).toBe('complete'); expect((s.view.result?.visual.hits ?? 0) + (s.view.result?.visual.misses ?? 0)).toBe(6)
+    s.respond('visual'); advance(20); expect(s.view.phase).toBe('complete'); expect((s.view.result?.visual?.hits ?? 0) + (s.view.result?.visual?.misses ?? 0)).toBe(6)
   })
+  it('plays every Audio letter on time, keeps position cues absent, and accepts only scored audio responses', () => {
+    const { session, advance, sound, changed } = setup({ mode: 'audio', n: 1, trialMs: 1000 })
+    session.start()
+    advance(3000)
+    session.respond('audio')
+    expect(session.view).toMatchObject({ phase: 'warmup', answered: {} })
+    for (let index = 1; index < session.trials.length; index++) {
+      advance(1000)
+      expect(session.view).toMatchObject({ phase: 'running', index })
+      expect(sound).toHaveBeenCalledTimes(index + 1)
+      session.respond('visual')
+      expect(session.view.answered).toEqual({})
+      if (session.trials[index].letter === session.trials[index - 1].letter) {
+        session.respond('audio')
+        expect(session.view.answered).toEqual({ audio: true })
+      }
+    }
+    advance(1000)
+    expect(changed.mock.calls.every(([view]) => view.cue === null)).toBe(true)
+    expect(sound.mock.calls.map(([letter]) => letter)).toEqual(session.trials.map(trial => trial.letter))
+    expect(session.view).toMatchObject({ phase: 'complete', result: { score: 100, audio: { hits: 6 } } })
+  })
+
   it('cancels all queued work on interruption and allows a clean restart', () => {
     const { session: s, advance, sound } = setup(); s.start(); advance(3100); s.interrupt('hidden'); const count = sound.mock.calls.length
     advance(9000); expect(s.view.phase).toBe('interrupted'); expect(sound).toHaveBeenCalledTimes(count)
@@ -143,7 +166,7 @@ describe('session timing', () => {
     advance(499); expect(s.view.cue).not.toBeNull()
     advance(1); expect(s.view.cue).toBeNull()
     advance(3000 + s.trials.length * 3000 - clock.now() + 1)
-    expect(s.view.result?.visual.meanHitReactionMs).toBe(0)
+    expect(s.view.result?.visual?.meanHitReactionMs).toBe(0)
   })
 
   it('keeps the cue deadline when a trial observer takes time', () => {
@@ -254,7 +277,7 @@ describe('session timing', () => {
     vi.advanceTimersToNextTimer()
     expect(session.view.phase).toBe('complete')
     const result = session.view.result!
-    expect(result.visual.hits + result.visual.falseAlarms).toBe(1)
+    expect(result.visual && result.visual.hits + result.visual.falseAlarms).toBe(1)
     expect(result.audio!.hits + result.audio!.falseAlarms).toBe(0)
     session.respond('audio', shownAt + 950)
     expect(session.view.result).toBe(result)
@@ -340,13 +363,15 @@ describe('session timing', () => {
     expect(session.view.index).toBe(2)
   })
 
-  it.each(['visual', 'dual'] as const)('interrupts instead of merging one-second stimuli after accepted delays (%s)', mode => {
+  it.each(['visual', 'dual', 'audio'] as const)('interrupts instead of merging one-second stimuli after accepted delays (%s)', mode => {
     const { session: s, advance, setNow, sound } = setup({ mode, n: 1, trialMs: 1000 }); s.start()
-    const target = s.trials.findIndex((trial, i, trials) => i > 1 && trial.position === trials[i - 1].position)
+    const target = s.trials.findIndex((trial, i, trials) => i > 1 && (mode === 'audio'
+      ? trial.letter === trials[i - 1].letter
+      : trial.position === trials[i - 1].position))
     const previousOnset = 3000 + (target - 1) * 1000
     advance(previousOnset - 1); setNow(previousOnset + 250); vi.advanceTimersByTime(1)
     expect(s.view.index).toBe(target - 1)
-    expect(s.view.cue).toBe(s.trials[target].position)
+    expect(s.view.cue).toBe(s.trials[target].position ?? null)
     const playCount = sound.mock.calls.length
 
     setNow(previousOnset + 1000); vi.advanceTimersByTime(500)

@@ -1,25 +1,31 @@
 import { describe, expect, it } from 'vitest'
-import { generateTrials, isTarget, scoreRound, recommendLevel, seededRandom, type ChannelResponse, type SessionConfig } from './engine'
+import { LETTERS, generateTrials, isTarget, scoreRound, recommendLevel, seededRandom, type ChannelResponse, type SessionConfig } from './engine'
 
 const config: SessionConfig = { mode: 'dual', n: 2, gridSize: 3, liveFeedback: true, trialMs: 3000 }
 describe('sequence contract', () => {
-  for (const mode of ['visual', 'dual'] as const) for (let n = 1; n <= 9; n++) for (let gridSize = 2; gridSize <= 6; gridSize++) {
+  for (const mode of ['visual', 'audio', 'dual'] as const) for (let n = 1; n <= 9; n++) for (let gridSize = 2; gridSize <= 6; gridSize++) {
     it(`${mode}, ${n}-back, ${gridSize}×${gridSize}: exact targets and no accidental matches`, () => {
       const trials = generateTrials({ ...config, mode, n, gridSize }, seededRandom(n * 10 + gridSize))
       expect(trials).toHaveLength(n + 20)
       let visual = 0, audio = 0, both = 0
       for (let i = n; i < trials.length; i++) {
-        const v = trials[i].position === trials[i - n].position
-        const a = mode === 'dual' && trials[i].letter === trials[i - n].letter
+        const v = trials[i].position !== undefined && trials[i].position === trials[i - n].position
+        const a = trials[i].letter !== undefined && trials[i].letter === trials[i - n].letter
         visual += Number(v); audio += Number(a); both += Number(v && a)
       }
-      expect(visual).toBe(6)
-      expect(audio).toBe(mode === 'dual' ? 6 : 0)
+      expect(visual).toBe(mode === 'audio' ? 0 : 6)
+      expect(audio).toBe(mode === 'visual' ? 0 : 6)
       expect(both).toBe(mode === 'dual' ? 2 : 0)
       for (const t of trials) {
-        expect(t.position).toBeGreaterThanOrEqual(0)
-        expect(t.position).toBeLessThan(gridSize * gridSize)
-        if (gridSize === 3) expect(t.position).not.toBe(4)
+        if (mode === 'audio') {
+          expect(t.position).toBeUndefined()
+        } else {
+          expect(t.position).toBeGreaterThanOrEqual(0)
+          expect(t.position).toBeLessThan(gridSize * gridSize)
+          if (gridSize === 3) expect(t.position).not.toBe(4)
+        }
+        if (mode === 'visual') expect(t.letter).toBeUndefined()
+        else expect(LETTERS).toContain(t.letter)
       }
     })
   }
@@ -29,6 +35,15 @@ describe('sequence contract', () => {
       '3R 0M 0F 0M 1H 0R 5H 0R 0H 2Q 5R 3J 5B 0M 6H 0Q 1H 0H 7W 5F 1W 2B',
     )
   })
+  it('replays the original visual-only sequence for the same seed', () => {
+    const trials = generateTrials({ ...config, mode: 'visual' }, seededRandom(42))
+    expect(trials.map(trial => trial.position).join(' ')).toBe('3 7 0 7 6 7 0 7 2 0 1 7 1 3 0 3 2 3 7 5 6 2')
+  })
+
+  it('never treats missing positions as a visual target', () => {
+    expect(isTarget([{ letter: 'F' }, { letter: 'F' }], 1, 1, 'visual')).toBe(false)
+  })
+
   it('finds no audio targets in a visual-only round', () => {
     const trials = generateTrials({ ...config, mode: 'visual' }, seededRandom(127))
     expect(trials.some((_, index) => isTarget(trials, index, config.n, 'audio'))).toBe(false)
@@ -36,12 +51,31 @@ describe('sequence contract', () => {
   it('rejects unsupported configuration', () => { expect(() => generateTrials({ ...config, n: 0 })).toThrow(); expect(() => generateTrials({ ...config, trialMs: 1234 })).toThrow(); expect(() => generateTrials({ ...config, trialMs: 1000 })).not.toThrow() })
 })
 describe('results', () => {
+  it('scores and recommends the next level using only the active audio channel', () => {
+    const audioConfig = { ...config, mode: 'audio' } as const
+    const trials = generateTrials(audioConfig, seededRandom(42))
+    const responses: ChannelResponse[] = []
+    for (let trial = audioConfig.n; trial < trials.length; trial++) {
+      responses.push({ trial, channel: 'visual', reactionMs: 50 })
+      if (trials[trial].letter === trials[trial - audioConfig.n].letter) {
+        responses.push({ trial, channel: 'audio', reactionMs: 250 })
+      }
+    }
+    const perfect = scoreRound(audioConfig, trials, responses)
+    expect(perfect.visual).toBeUndefined()
+    expect(perfect).toMatchObject({
+      audio: { hits: 6, misses: 0, falseAlarms: 0, correctRejections: 14, meanHitReactionMs: 250 },
+      score: 100, nextN: 3,
+    })
+    expect(scoreRound(audioConfig, trials, [])).toMatchObject({ score: 0, nextN: 1, audio: { misses: 6 } })
+  })
+
   it('averages asymmetric Dual scores before applying the round floor', () => {
     const oneBack = { ...config, n: 1 }
     const trials = [
       { position: 0, letter: 'B' }, { position: 0, letter: 'F' },
       { position: 1, letter: 'F' }, { position: 2, letter: 'J' },
-    ]
+    ] as const
     const audioOnly = scoreRound(oneBack, trials, [{ trial: 2, channel: 'audio', reactionMs: 100 }])
     expect(audioOnly).toMatchObject({ visual: { score: 0 }, audio: { score: 100 }, score: 50 })
 
@@ -70,7 +104,7 @@ describe('results', () => {
     responses.push({ trial: config.n, channel: 'audio', reactionMs: 3000 })
     const result = scoreRound(config, trials, responses)
     expect(result.score).toBe(100)
-    expect(result.visual.meanHitReactionMs).toBe(250)
+    expect(result.visual?.meanHitReactionMs).toBe(250)
     expect(result.audio?.meanHitReactionMs).toBe(250)
   })
   it('penalizes every non-target response, including the final trial', () => {
@@ -92,8 +126,8 @@ describe('results', () => {
     const trials = generateTrials(paced, seededRandom(9))
     const target = trials.findIndex((t, i, all) => i >= config.n && t.position === all[i - config.n].position)
     const responses: ChannelResponse[] = [{ trial: target, channel: 'visual' as const, reactionMs: 1999 }]
-    expect(scoreRound(paced, trials, responses).visual.hits).toBe(1)
-    expect(scoreRound(paced, trials, [{ trial: target, channel: 'visual' as const, reactionMs: 2000 }]).visual.hits).toBe(0)
+    expect(scoreRound(paced, trials, responses).visual?.hits).toBe(1)
+    expect(scoreRound(paced, trials, [{ trial: target, channel: 'visual' as const, reactionMs: 2000 }]).visual?.hits).toBe(0)
   })
 })
 describe('level recommendation', () => {

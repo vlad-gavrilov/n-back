@@ -1,12 +1,12 @@
-import type { ReactNode } from 'react'
-import { GRID_SIZES, MAX_N, MIN_N, TRIAL_MS_OPTIONS, type SessionConfig } from '../game/config'
+import { useId, useState, type ReactNode } from 'react'
+import { GRID_SIZES, LETTERS, MAX_N, MIN_N, TRIAL_MS_OPTIONS, type Letter, type SessionConfig } from '../game/config'
 import type { Messages } from '../i18n'
 
 interface SessionSettingsProps {
   config: SessionConfig
   locked: boolean
   onChange: (next: SessionConfig) => void
-  onTestSound: () => void
+  onTestSound: (letter?: Letter) => void
   feedback: ReactNode
   t: Messages
 }
@@ -29,6 +29,35 @@ function Stepper({ decreaseLabel, increaseLabel, onDecrease, onIncrease, childre
   )
 }
 
+function SoundCheck({ locked, onTestSound, feedback, t }: Pick<SessionSettingsProps, 'locked' | 'onTestSound' | 'feedback' | 't'>) {
+  const [expanded, setExpanded] = useState(false)
+  const samplesId = useId()
+
+  return (
+    <div className="sound-check">
+      <div>
+        <div className="sound-actions">
+          <button className="text-button" disabled={locked} onClick={() => onTestSound()}>
+            <span aria-hidden="true">♫ </span>{t.testSound}
+          </button>
+          <button className="text-button" disabled={locked} aria-expanded={expanded} aria-controls={samplesId}
+            onClick={() => setExpanded(!expanded)}>
+            {t.hearLetters}<span aria-hidden="true">{expanded ? ' ▴' : ' ▾'}</span>
+          </button>
+        </div>
+        <div id={samplesId} className="letter-samples" hidden={!expanded} role="group" aria-label={t.hearLetters}>
+          {LETTERS.map(letter => (
+            <button key={letter} disabled={locked} aria-label={t.playLetter(letter)} onClick={() => onTestSound(letter)}>
+              {letter}
+            </button>
+          ))}
+        </div>
+      </div>
+      {feedback}
+    </div>
+  )
+}
+
 export function SessionSettings({ config, locked, onChange, onTestSound, feedback, t }: SessionSettingsProps) {
   const intervalIndex = TRIAL_MS_OPTIONS.indexOf(config.trialMs)
   const previousInterval = TRIAL_MS_OPTIONS[intervalIndex - 1]
@@ -40,9 +69,9 @@ export function SessionSettings({ config, locked, onChange, onTestSound, feedbac
       <fieldset disabled={locked}>
         <legend>{t.exercise}</legend>
         <div className="segmented">
-          {(['visual', 'dual'] as const).map(mode => (
+          {(['visual', 'audio', 'dual'] as const).map(mode => (
             <button key={mode} aria-pressed={config.mode === mode} onClick={() => onChange({ ...config, mode })}>
-              {mode === 'visual' ? t.visual : t.dual}
+              {mode === 'audio' ? t.audioOnly : t[mode]}
             </button>
           ))}
         </div>
@@ -60,16 +89,18 @@ export function SessionSettings({ config, locked, onChange, onTestSound, feedbac
         </Stepper>
       </fieldset>
 
-      <label className="select-label">
-        {t.fieldSize}
-        <select
-          disabled={locked}
-          value={config.gridSize}
-          onChange={event => onChange({ ...config, gridSize: Number(event.currentTarget.value) })}
-        >
-          {GRID_SIZES.map(size => <option key={size} value={size}>{size} × {size}</option>)}
-        </select>
-      </label>
+      {config.mode !== 'audio' && (
+        <label className="select-label">
+          {t.fieldSize}
+          <select
+            disabled={locked}
+            value={config.gridSize}
+            onChange={event => onChange({ ...config, gridSize: Number(event.currentTarget.value) })}
+          >
+            {GRID_SIZES.map(size => <option key={size} value={size}>{size} × {size}</option>)}
+          </select>
+        </label>
+      )}
 
       <fieldset disabled={locked}>
         <legend>{t.interval}</legend>
@@ -92,13 +123,8 @@ export function SessionSettings({ config, locked, onChange, onTestSound, feedbac
         />
         <span>{t.liveFeedback}<small>{t.feedbackHint}</small></span>
       </label>
-      {config.mode === 'dual' ? (
-        <div className="sound-check">
-          <button className="text-button" disabled={locked} onClick={onTestSound}>
-            <span aria-hidden="true">♫ </span>{t.testSound}
-          </button>
-          {feedback}
-        </div>
+      {config.mode !== 'visual' ? (
+        <SoundCheck locked={locked} onTestSound={onTestSound} feedback={feedback} t={t} />
       ) : feedback}
       <div className="settings-note">
         <strong>{t.smallSteps}</strong>

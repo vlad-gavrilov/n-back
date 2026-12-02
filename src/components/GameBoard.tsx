@@ -1,8 +1,7 @@
 import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from 'react'
-import { isFixationCell, type Channel, type SessionConfig } from '../game/config'
+import { activeChannels, isFixationCell, type Channel, type SessionConfig } from '../game/config'
 import type { SessionView } from '../game/session'
 import type { Messages } from '../i18n'
-import { getResponseChannel } from '../input/keyboard'
 import { inputTime } from '../input/time'
 
 interface GameBoardProps {
@@ -25,21 +24,24 @@ function answerFeedback(answer: boolean | undefined, liveFeedback: boolean, t: M
 function preventEarlySpaceScroll(event: KeyboardEvent<HTMLDivElement>) {
   if (event.target !== event.currentTarget || event.nativeEvent.isComposing) return
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-  if (getResponseChannel(event, 'visual') === 'visual') event.preventDefault()
+  if (event.key === ' ' || event.code === 'Space') event.preventDefault()
 }
 
 export function GameBoard({ config, view, boardRef, onAnswer, t, children }: GameBoardProps) {
   const { gridSize, mode } = config
   const observing = view.phase === 'countdown' || view.phase === 'warmup'
-  const channels: Channel[] = mode === 'dual' ? ['visual', 'audio'] : ['visual']
-  const visualShortcut = mode === 'dual' ? 'F' : t.space
+  const channels = activeChannels(mode)
+  const audioOnly = mode === 'audio'
+  const shortcut = (channel: Channel) => mode !== 'dual' ? t.space : channel === 'visual' ? 'F' : 'J'
 
   return (
     <div className="game-region" role="group" ref={boardRef} tabIndex={-1} aria-label={t.gameControls}
-      onKeyDown={observing && mode === 'visual' ? preventEarlySpaceScroll : undefined}>
+      onKeyDown={observing && mode !== 'dual' ? preventEarlySpaceScroll : undefined}>
       <div className="field-frame">
-        <div className="field" style={{ '--grid': gridSize } as CSSProperties} aria-label={t.field(gridSize)}>
-          {Array.from({ length: gridSize ** 2 }, (_, index) => {
+        <div className="field" style={{ '--grid': audioOnly ? 1 : gridSize } as CSSProperties} aria-label={audioOnly ? t.audioOnly : t.field(gridSize)}>
+          {audioOnly ? (
+            <div className="field-cell fixation" aria-hidden="true"><span /></div>
+          ) : Array.from({ length: gridSize ** 2 }, (_, index) => {
             const fixation = isFixationCell(gridSize, index)
             const lit = view.cue === index
             return (
@@ -61,10 +63,11 @@ export function GameBoard({ config, view, boardRef, onAnswer, t, children }: Gam
         <div className="start-row">
           {children}
           <p className="shortcut-hint">
-            <span><kbd>{visualShortcut}</kbd> {t.position}</span>
-            {mode === 'dual' && <span><kbd>J</kbd> {t.audio}</span>}
+            {channels.map(channel => (
+              <span key={channel}><kbd>{shortcut(channel)}</kbd> {channel === 'visual' ? t.position : t.audio}</span>
+            ))}
           </p>
-          <p className="touch-hint">{mode === 'dual' ? t.touchDual : t.touchVisual}</p>
+          <p className="touch-hint">{mode === 'dual' ? t.touchDual : audioOnly ? t.touchAudio : t.touchVisual}</p>
         </div>
       ) : (
         <div className="answers">
@@ -87,7 +90,7 @@ export function GameBoard({ config, view, boardRef, onAnswer, t, children }: Gam
                 }}
               >
                 <span>{channel === 'visual' ? t.position : t.audio}</span>
-                <kbd>{channel === 'visual' ? visualShortcut : 'J'}</kbd>
+                <kbd>{shortcut(channel)}</kbd>
                 <small>{feedback.label}</small>
               </button>
             )
@@ -95,7 +98,7 @@ export function GameBoard({ config, view, boardRef, onAnswer, t, children }: Gam
         </div>
       )}
       {observing && (
-        <p className="observation-hint">{view.phase === 'countdown' ? t.settle : t.observe}</p>
+        <p className="observation-hint">{audioOnly ? t.listen : view.phase === 'countdown' ? t.settle : t.observe}</p>
       )}
     </div>
   )

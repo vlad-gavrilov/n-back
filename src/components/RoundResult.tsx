@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import type { SessionConfig } from '../game/config'
 import type { ChannelResult, SessionResult } from '../game/scoring'
 import type { InterruptionReason } from '../game/session'
@@ -8,6 +8,7 @@ interface RoundResultProps {
   config: SessionConfig
   result: SessionResult
   busy: boolean
+  switchAction?: ReactNode
   onStart: (n?: number) => void
   onAdjust: (opener: HTMLButtonElement) => void
   t: Messages
@@ -38,7 +39,7 @@ function ChannelStats({ label, result, t }: { label: string; result: ChannelResu
   )
 }
 
-export function RoundResult({ config, result, busy, onStart, onAdjust, t }: RoundResultProps) {
+export function RoundResult({ config, result, busy, switchAction, onStart, onAdjust, t }: RoundResultProps) {
   return (
     <div className="results" aria-live="polite">
       <div className="score-banner">
@@ -47,7 +48,7 @@ export function RoundResult({ config, result, busy, onStart, onAdjust, t }: Roun
         <p>{t.scoreHint}</p>
       </div>
       <div className="stats-grid">
-        <ChannelStats label={t.position} result={result.visual} t={t} />
+        {result.visual && <ChannelStats label={t.position} result={result.visual} t={t} />}
         {result.audio && <ChannelStats label={t.audio} result={result.audio} t={t} />}
       </div>
       <div className="result-actions">
@@ -57,6 +58,7 @@ export function RoundResult({ config, result, busy, onStart, onAdjust, t }: Roun
         {result.nextN !== config.n && (
           <button className="secondary-button" disabled={busy} onClick={() => onStart()}>{t.repeat(config.n)}</button>
         )}
+        {switchAction}
         <button className="text-button" disabled={busy} onClick={event => onAdjust(event.currentTarget)}>{t.adjust}</button>
       </div>
     </div>
@@ -67,12 +69,13 @@ interface InterruptionCardProps {
   reason: InterruptionReason
   headingRef: RefObject<HTMLHeadingElement | null>
   busy: boolean
+  switchAction?: ReactNode
   preparingSession: boolean
   onStart: () => void
   t: Messages
 }
 
-export function InterruptionCard({ reason, headingRef, busy, preparingSession, onStart, t }: InterruptionCardProps) {
+export function InterruptionCard({ reason, headingRef, busy, switchAction, preparingSession, onStart, t }: InterruptionCardProps) {
   return (
     <section className="interruption-card" aria-labelledby="interruption-title">
       <span aria-hidden="true">↺</span>
@@ -80,6 +83,7 @@ export function InterruptionCard({ reason, headingRef, busy, preparingSession, o
       <p>{t.reason[reason]}</p>
       <p className="interruption-score">{t.notScored}</p>
       <button className="primary-button" disabled={busy} onClick={() => onStart()}>{preparingSession ? t.preparing : t.startFresh}</button>
+      {switchAction}
     </section>
   )
 }

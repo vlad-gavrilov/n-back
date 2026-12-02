@@ -33,8 +33,10 @@
   gap: 4px;
 }
 
+/* Modes share a row, with room for longer translated labels. */
 .segmented button {
-  flex: 1;
+  flex: 1 1 auto;
+  padding-inline: 2px;
   font-size: 13px;
   border-radius: 9px;
 }

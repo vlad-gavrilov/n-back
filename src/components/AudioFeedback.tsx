@@ -12,15 +12,17 @@ export function AudioFeedback({ audio, t, onRetry, onUseVisual }: AudioFeedbackP
   switch (audio.phase) {
     case 'idle': return null
     case 'loading':
-      return <p className="audio-feedback" role="status">{audio.purpose === 'test' ? t.soundTestPreparing : t.preparing}</p>
+      return <p className="audio-feedback" role="status">{
+        audio.purpose === 'sample' ? t.letterPreparing(audio.letter) : audio.purpose === 'test' ? t.soundTestPreparing : t.preparing
+      }</p>
     case 'playing':
-      return <p className="audio-feedback" role="status">{t.soundTestPlaying}</p>
+      return <p className="audio-feedback" role="status">{audio.purpose === 'sample' ? t.letterPlaying(audio.letter) : t.soundTestPlaying}</p>
     case 'success':
-      return <p className="audio-feedback" role="status">{t.soundTestPlayed}</p>
+      return <p className="audio-feedback" role="status">{audio.purpose === 'sample' ? t.letterPlayed(audio.letter) : t.soundTestPlayed}</p>
     case 'error':
       return (
         <div className="audio-feedback error-message" role="alert">
-          {t.error[audio.code]}
+          {audio.purpose === 'sample' ? t.letterError(audio.letter, t.error[audio.code]) : t.error[audio.code]}
           <button onClick={onRetry}>{t.retrySound}</button>
           <button onClick={onUseVisual}>{t.useVisual}</button>
         </div>

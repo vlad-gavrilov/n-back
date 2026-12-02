@@ -10,7 +10,7 @@ async function startDual(page: Page) {
 }
 
 async function expectBothAnswers(page: Page) {
-  for (const label of ['Position', 'Audio']) await expect(page.getByRole('button', { name: new RegExp(`^${label}`) })).toContainText(/Correct|False alarm/)
+  for (const label of ['Position', 'Audio']) await expect(page.locator('.answers').getByRole('button', { name: new RegExp(`^${label}`) })).toContainText(/Correct|False alarm/)
 }
 
 async function dispatchKeys(page: Page, keys: Array<{ key: string; code: string; repeat?: boolean; isComposing?: boolean; ctrlKey?: boolean }>) {
@@ -20,7 +20,7 @@ async function dispatchKeys(page: Page, keys: Array<{ key: string; code: string;
 test('F/J work on the page background, theme button and heading', async ({ page }) => {
   await startDual(page)
   await expect(page.getByRole('button', { name: /^Position/ }).locator('kbd')).toHaveText('F')
-  await expect(page.getByRole('button', { name: /^Audio/ }).locator('kbd')).toHaveText('J')
+  await expect(page.locator('.answers').getByRole('button', { name: /^Audio/ }).locator('kbd')).toHaveText('J')
   for (const target of ['body', '.theme-toggle', '.training-heading h1']) {
     if (target === 'body') await page.evaluate(() => { (document.activeElement as HTMLElement)?.blur() })
     else await page.locator(target).focus()

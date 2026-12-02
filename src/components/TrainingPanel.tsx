@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import type { SessionConfig } from '../game/config'
 import { isSessionActive, type SessionView } from '../game/session'
 import type { Messages } from '../i18n'
-import type { TrainingController, TrainingState } from '../training/controller'
+import { audioLocksControls, type TrainingController, type TrainingState } from '../training/controller'
 import { GameBoard } from './GameBoard'
 import { InterruptionCard, RoundResult } from './RoundResult'
 
@@ -28,8 +28,8 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, fee
   const { config, view, audio } = state
   const active = isSessionActive(view.phase)
   const hasField = active || view.phase === 'idle'
-  const busy = audio.phase === 'loading'
-  const preparingSession = busy && audio.purpose === 'session'
+  const busy = audioLocksControls(audio)
+  const preparingSession = audio.phase === 'loading' && audio.purpose === 'session'
   const panel = useRef<HTMLElement>(null)
   const board = useRef<HTMLDivElement>(null)
   const interruptionHeading = useRef<HTMLHeadingElement>(null)
@@ -42,13 +42,19 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, fee
     if (view.phase === 'interrupted') interruptionHeading.current?.focus()
   }, [view.phase])
 
+  const switchAction = config.mode !== 'visual' && (
+    <button className="secondary-button" disabled={busy} onClick={controller.switchSoundMode}>
+      {config.mode === 'dual' ? t.practiceAudio : t.playDual}
+    </button>
+  )
+
   function roundContent() {
     if (view.phase === 'complete') {
-      return <RoundResult config={config} result={view.result} busy={busy} onStart={controller.start} onAdjust={openSettings} t={t} />
+      return <RoundResult config={config} result={view.result} busy={busy} switchAction={switchAction} onStart={controller.start} onAdjust={openSettings} t={t} />
     }
     if (view.phase === 'interrupted') {
       return <InterruptionCard reason={view.reason} headingRef={interruptionHeading} busy={busy}
-        preparingSession={preparingSession} onStart={controller.start} t={t} />
+        switchAction={config.mode === 'audio' && switchAction} preparingSession={preparingSession} onStart={controller.start} t={t} />
     }
     return (
       <GameBoard config={config} view={view} boardRef={board} onAnswer={controller.respond} t={t}>
@@ -63,7 +69,7 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, fee
     <section ref={panel} className="training" data-field-layout={hasField || undefined} aria-label={t.trainer}>
       <div className="training-heading">
         <div>
-          <p className="mode-label">{t.modeLabel(config.mode === 'dual', config.n)}</p>
+          <p className="mode-label">{t.modeLabel(config.mode, config.n)}</p>
           <h1 ref={headingRef} tabIndex={-1} aria-live="polite">{roundTitle(view, config, t)}</h1>
         </div>
         {preparingSession && feedback}

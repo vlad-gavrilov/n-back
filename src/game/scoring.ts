@@ -1,4 +1,4 @@
-import { MAX_N, MIN_N, type Channel, type SessionConfig } from './config'
+import { activeChannels, MAX_N, MIN_N, type Channel, type SessionConfig } from './config'
 import { isTarget, type Trial } from './sequence'
 
 export interface ChannelResponse {
@@ -19,7 +19,7 @@ export interface ChannelResult {
 }
 
 export interface SessionResult {
-  visual: ChannelResult
+  visual?: ChannelResult
   audio?: ChannelResult
   score: number
   nextN: number
@@ -88,10 +88,15 @@ export function scoreRound(
   trials: readonly Trial[],
   responses: readonly ChannelResponse[],
 ): SessionResult {
-  const visual = scoreChannel('visual', config, trials, responses)
-  const audio = config.mode === 'dual' ? scoreChannel('audio', config, trials, responses) : undefined
-  const errors = [visual.misses + visual.falseAlarms]
-  if (audio) errors.push(audio.misses + audio.falseAlarms)
-  const score = audio ? (visual.score + audio.score) / 2 : visual.score
-  return { visual, audio, score: Math.max(0, score), nextN: recommendLevel(config.n, errors) }
+  const channels = activeChannels(config.mode)
+  const stats: Partial<Record<Channel, ChannelResult>> = {}
+  const errors: number[] = []
+  let totalScore = 0
+  for (const channel of channels) {
+    const result = scoreChannel(channel, config, trials, responses)
+    stats[channel] = result
+    errors.push(result.misses + result.falseAlarms)
+    totalScore += result.score
+  }
+  return { ...stats, score: Math.max(0, totalScore / channels.length), nextN: recommendLevel(config.n, errors) }
 }

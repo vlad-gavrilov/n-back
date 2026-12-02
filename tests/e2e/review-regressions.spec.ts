@@ -81,7 +81,7 @@ for (const { mode, channel, key } of [
   { mode: 'dual', channel: 'Audio', key: 'NumpadEnter' },
 ] as const) test(`focused ${mode} ${channel} answers on ${key} down without answering the next trial on release`, async ({ page }) => {
   await startRound(page, mode)
-  const response = page.getByRole('button', { name: new RegExp(`^${channel}`) })
+  const response = page.locator('.answers').getByRole('button', { name: new RegExp(`^${channel}`) })
   await response.focus()
   await page.clock.runFor(2950)
   await page.keyboard.down(key)
@@ -125,7 +125,7 @@ test('retrying a failed mobile Dual session closes settings before preparation a
     await page.clock.runFor(9000)
     await page.keyboard.press('f')
     await page.keyboard.press('j')
-    for (const channel of ['Position', 'Audio']) await expect(page.getByRole('button', { name: new RegExp(`^${channel}`) }).locator('small')).toHaveText(/Correct|False alarm/)
+    for (const channel of ['Position', 'Audio']) await expect(page.locator('.answers').getByRole('button', { name: new RegExp(`^${channel}`) }).locator('small')).toHaveText(/Correct|False alarm/)
   } finally { release() }
 })
 

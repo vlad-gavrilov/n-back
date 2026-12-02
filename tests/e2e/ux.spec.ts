@@ -118,7 +118,7 @@ test('F/J select their own channel after Tab onto either response button', async
   await expect(page.getByRole('heading', { name: 'Get ready', exact: true })).toBeVisible()
   await page.clock.runFor(9000)
   const position = page.getByRole('button', { name: /^Position/ })
-  const audio = page.getByRole('button', { name: /^Audio/ })
+  const audio = page.locator('.answers').getByRole('button', { name: /^Audio/ })
   await tabToNextControl(page, browserName)
   await expect(position).toBeFocused()
   await page.keyboard.press('j')
