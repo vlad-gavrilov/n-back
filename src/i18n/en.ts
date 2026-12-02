@@ -45,8 +45,8 @@ export const en = {
   practicePositions: 'Practice positions',
   practiceLetters: 'Practice sounds',
   practiceHint: (n: number) => n === 1
-    ? 'Respond to repeats one step back. Let repeats from two steps back pass.'
-    : `Respond to repeats ${n} steps back. Let repeats from ${n - 1} or ${n + 1} steps back pass.`,
+    ? 'Respond when the cue matches the previous one. If it matches only the cue two steps back, let it pass.'
+    : `Respond when the cue matches ${n} steps back. If it matches only ${n - 1} or ${n + 1} steps back, let it pass.`,
   practiceComplete: 'Practice complete',
   exactHits: 'Exact matches hit',
   nearFalseAlarms: 'False alarms on near repeats',
@@ -152,7 +152,7 @@ export const en = {
     timeout: 'Sound loading timed out. Try again.',
     load: 'Sounds could not be loaded. Check your connection and try again.',
     blocked: 'Sound is blocked. Enable audio in your browser and try again.',
-    interrupted: 'The test sound was interrupted. Try again.',
+    interrupted: 'Sound was interrupted. Try again.',
     unknown: 'Audio could not start. Check your volume and browser audio permissions, then try again.',
   },
 

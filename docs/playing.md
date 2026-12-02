@@ -8,7 +8,7 @@ On desktop, settings sit to the left of the field. Open **Session settings** bes
 
 ## Practice near repeats
 
-Open **Practice near repeats** in settings and choose **Practice positions** or **Practice sounds**. For example, in 2-back, respond when the current cue matches the cue two steps ago. Let repeats from one or three steps ago pass. In 1-back, a repeat from two steps ago can distract you from the previous cue.
+Open **Practice near repeats** in settings and choose **Practice positions** or **Practice sounds**. In 2-back, press on the last B in A–B–B–B. It matches the B two steps back, even though the previous letter was also B. Let a repeat pass if it occurs only one or three steps back. In 1-back, press when the current cue matches the previous one and skip a repeat that matches only two steps back.
 
 The drill uses your current N, interval and feedback setting. Position practice also uses your field size. Respond with the usual single-channel keys or the onscreen button. After 20 scored trials, the result shows exact matches hit and false alarms on near repeats, each out of the opportunities presented. **Repeat drill** starts a fresh sequence at the same level. **Back to session** restores your settings and any previous round result.
 
