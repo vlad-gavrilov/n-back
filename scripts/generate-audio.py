@@ -115,9 +115,11 @@ def validate(path):
     peak = max(map(abs, samples))
     if peak >= FULL_SCALE - 1:
         raise ValueError(f"Clipped recording: {path.name}")
+    # Silent padding can have a different DC level from the voiced interval.
+    # Measure departures from the baseline at each edge independently.
     threshold = max(32, max(map(abs, centered)) * 0.003)
-    leading = next(i for i, value in enumerate(centered) if abs(value) > threshold) / SAMPLE_RATE
-    trailing = next(i for i, value in enumerate(reversed(centered)) if abs(value) > threshold) / SAMPLE_RATE
+    leading = next(i for i, value in enumerate(samples) if abs(value - samples[0]) > threshold) / SAMPLE_RATE
+    trailing = next(i for i, value in enumerate(reversed(samples)) if abs(value - samples[-1]) > threshold) / SAMPLE_RATE
     if leading > 0.05 or trailing > 0.05:
         raise ValueError(f"Excessive surrounding silence: {path.name}")
     rms = active_rms(centered, path.name)
@@ -164,9 +166,13 @@ def install_set(staging, output, prepare=None):
     recordings = {f"{letter}.wav".casefold() for letter in SEGMENTS_MS}
 
     def skip_replaced_files(directory, names):
-        if Path(directory) == output:
-            return [name for name in names if name.casefold() in recordings]
-        return ()
+        if Path(directory) != output:
+            return ()
+        replaced = [name for name in names if name.casefold() in recordings]
+        for name in replaced:
+            if not (output / name).is_file():
+                raise ValueError(f"Cannot replace non-file recording path: {name}")
+        return replaced
 
     def retire_transaction():
         return transaction.rename(project / ".cache" / f"audio-backup-{uuid4().hex}")

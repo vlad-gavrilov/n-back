@@ -1,8 +1,10 @@
 import { mkdirSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
-const firefoxHome = resolve('.cache/firefox-home')
+// macOS protects subdirectories of a Firefox home from deletion. Keep them out of worktrees.
+const firefoxHome = join(tmpdir(), 'n-back-firefox-home')
 const port = 4187
 const baseURL = `http://127.0.0.1:${port}`
 // Workers inherit this run's ID when they reload the config.

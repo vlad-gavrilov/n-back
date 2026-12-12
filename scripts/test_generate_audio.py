@@ -131,6 +131,18 @@ class LetterAudioTests(unittest.TestCase):
         self.assertEqual({f"{letter}.wav" for letter in LETTERS}, {p.name for p in self.output.iterdir()})
         self.assertEqual(expected, (self.output / "B.wav").read_bytes())
 
+    def test_install_rejects_directory_named_like_a_recording_before_swap(self):
+        for letter in LETTERS:
+            tone(self.staging / f"{letter}.wav")
+        folder = self.output / "b.WAV"
+        folder.mkdir()
+        companion = folder / "notes.txt"
+        companion.write_text("keep me")
+        with self.assertRaisesRegex(ValueError, "b.WAV"):
+            audio.install_set(self.staging, self.output)
+        self.assertEqual(companion.read_text(), "keep me")
+        self.assertTrue(self.staging.exists())
+
     def interrupt_swap(self):
         for letter in LETTERS:
             tone(self.staging / f"{letter}.wav")
@@ -235,6 +247,14 @@ audio.install_set(staging, output)
                 clip.setparams((1, 2, 22050, 0, "NONE", "not compressed"))
                 clip.writeframes(struct.pack(f"<{len(order)}h", *order))
             with self.assertRaisesRegex(ValueError, "W.wav"):
+                audio.validate(self.clip)
+
+    def test_offset_in_voiced_samples_does_not_hide_zero_padding(self):
+        voiced = [100 + round(4000 * math.sin(i * 0.1)) for i in range(4410)]
+        silence = [0] * 2205  # 100 ms
+        for samples in (silence + voiced, voiced + silence):
+            audio.prepare_clip(samples, 0, 300, self.clip)
+            with self.assertRaisesRegex(ValueError, "Excessive surrounding silence"):
                 audio.validate(self.clip)
 
     def test_shipped_check_only_allows_canonical_wav_paths_in_public(self):
