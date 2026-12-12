@@ -102,7 +102,7 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, onR
             {t.stopShort}
           </button>
         ) : (
-          <button className="mobile-settings icon-button" disabled={busy || Boolean(practice)} aria-label={t.sessionSettings}
+          <button id="session-settings" className="mobile-settings icon-button" disabled={busy || Boolean(practice)} aria-label={t.sessionSettings}
             onClick={event => openSettings(event.currentTarget)}>☷</button>
         )}
       </div>

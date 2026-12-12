@@ -14,6 +14,7 @@ import { useTraining } from './training/useTraining'
 
 interface Dialog {
   kind: 'help' | 'settings' | 'research'
+  opener: HTMLButtonElement
   scrollX: number
   scrollY: number
 }
@@ -41,9 +42,8 @@ export default function App() {
   useEffect(installFocusModality, [])
 
   function openDialog(kind: Dialog['kind'], opener: HTMLButtonElement) {
-    opener.focus({ preventScroll: true })
     // Capture the page before moving audio feedback into settings shortens the results.
-    setDialog({ kind, scrollX: window.scrollX, scrollY: window.scrollY })
+    setDialog({ kind, opener, scrollX: window.scrollX, scrollY: window.scrollY })
   }
 
   function startPractice(channel: Channel) {
@@ -54,7 +54,7 @@ export default function App() {
 
   function returnFromPractice() {
     controller.returnFromPractice()
-    heading.current?.focus({ preventScroll: true })
+    if (!practiceOrigin.current) heading.current?.focus({ preventScroll: true })
     setDialog(practiceOrigin.current)
     practiceOrigin.current = null
   }
@@ -105,7 +105,7 @@ export default function App() {
       </footer>
       {dialog && (
         <Modal title={titles[dialog.kind]} close={() => setDialog(null)} t={t} scrollX={dialog.scrollX} scrollY={dialog.scrollY}
-          languageControl={languageControl} fallbackFocusRef={heading}>
+          languageControl={languageControl} opener={dialog.opener} fallbackFocusRef={heading}>
           {dialog.kind === 'settings' && <SessionSettings {...settingsProps} feedback={feedback} />}
           {dialog.kind === 'research' && <Research t={t} />}
           {dialog.kind === 'help' && <Tutorial t={t} trialMs={config.trialMs} onClose={() => setDialog(null)} />}

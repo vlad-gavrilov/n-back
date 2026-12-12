@@ -1,5 +1,32 @@
 import { expect, freezeClock, test } from './fixtures'
 
+test('closing settings after a drill restores focus to Adjust session in the scrolled Dual result', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await freezeClock(page)
+  await page.goto('/')
+  const dialog = page.getByRole('dialog')
+  await page.getByRole('button', { name: 'Session settings' }).click()
+  await dialog.getByRole('button', { name: 'Audio', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Begin session' }).click()
+  await expect(page.getByRole('heading', { name: 'Get ready' })).toBeVisible()
+  await page.clock.runFor(69000)
+  const adjust = page.getByRole('button', { name: 'Adjust session' })
+  await adjust.scrollIntoViewIfNeeded()
+  const before = await page.evaluate(() => scrollY)
+  expect(before).toBeGreaterThan(0)
+  await adjust.press('Enter')
+  await dialog.getByRole('button', { name: 'Near repeats' }).click()
+  await dialog.getByRole('button', { name: 'Practice positions' }).click()
+  await page.getByRole('button', { name: 'Stop round' }).click()
+  await page.getByRole('button', { name: 'Back to session' }).click()
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(adjust).toBeFocused()
+  await expect(adjust).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => scrollY)).toBe(before)
+})
+
 test('position practice scores exact and near repeats separately and returns to the regular settings', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   await freezeClock(page)

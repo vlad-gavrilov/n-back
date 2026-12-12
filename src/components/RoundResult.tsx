@@ -79,7 +79,7 @@ export function RoundResult({ config, result, busy, switchAction, onStart, onPra
           <button className="secondary-button" disabled={busy} onClick={() => onStart()}>{t.repeat(config.n)}</button>
         )}
         {switchAction}
-        <button className="text-button" disabled={busy} onClick={event => onAdjust(event.currentTarget)}>{t.adjust}</button>
+        <button id="adjust-session" className="text-button" disabled={busy} onClick={event => onAdjust(event.currentTarget)}>{t.adjust}</button>
       </div>
     </div>
   )

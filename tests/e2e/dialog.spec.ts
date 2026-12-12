@@ -1,4 +1,22 @@
-import { expect, test } from './fixtures'
+import { expect, freezeClock, test } from './fixtures'
+
+test('closing settings reveals the fallback heading when changing N removes the result', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 520 })
+  await page.addInitScript(() => localStorage.setItem('nback-locale', 'ru'))
+  await freezeClock(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Начать раунд' }).click()
+  await page.clock.runFor(69000)
+  const adjust = page.getByRole('button', { name: 'Изменить настройки' })
+  await adjust.scrollIntoViewIfNeeded()
+  await adjust.press('Enter')
+  await page.getByRole('dialog').getByRole('button', { name: 'Увеличить N' }).click()
+  await page.keyboard.press('Escape')
+  await expect(adjust).toHaveCount(0)
+  const heading = page.getByRole('heading', { level: 1 })
+  await expect(heading).toBeFocused()
+  await expect(heading).toBeInViewport({ ratio: 1 })
+})
 
 for (const [width, height] of [[568, 260], [480, 190]]) test(`advancing the tutorial reveals each new step at ${width}×${height}`, async ({ page }) => {
   await page.setViewportSize({ width, height })

@@ -3,12 +3,13 @@ import { type Messages } from '../i18n'
 
 const lockedProperties = ['position', 'top', 'left', 'width', 'overflow', 'padding-right'] as const
 
-export function Modal({ title, children, close, t, languageControl, fallbackFocusRef, scrollX, scrollY }: {
+export function Modal({ title, children, close, t, languageControl, opener, fallbackFocusRef, scrollX, scrollY }: {
   title: string
   children: ReactNode
   close: () => void
   t: Messages
   languageControl: ReactNode
+  opener: HTMLButtonElement
   fallbackFocusRef: RefObject<HTMLElement | null>
   scrollX: number
   scrollY: number
@@ -19,7 +20,6 @@ export function Modal({ title, children, close, t, languageControl, fallbackFocu
 
   useEffect(() => {
     const dialog = ref.current!
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const body = document.body
     const savedStyles = lockedProperties.map(property => [property, body.style.getPropertyValue(property), body.style.getPropertyPriority(property)] as const)
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
@@ -40,11 +40,17 @@ export function Modal({ title, children, close, t, languageControl, fallbackFocu
         if (value) body.style.setProperty(property, value, priority)
         else body.style.removeProperty(property)
       }
-      const target = opener?.isConnected && opener !== body && !opener.matches(':disabled, [aria-disabled="true"]') && opener.getClientRects().length ? opener : fallbackFocusRef.current
-      target?.focus({ preventScroll: true })
       window.scrollTo(scrollX, scrollY)
+      // A drill can unmount the settings button and recreate it on return.
+      const target = opener.isConnected ? opener : document.getElementById(opener.id)
+      if (target && !target.matches(':disabled, [aria-disabled="true"]') && target.getClientRects().length) {
+        target.focus({ preventScroll: true })
+      } else {
+        // A settings change can remove the result entirely. Let focus reveal the new heading.
+        fallbackFocusRef.current?.focus()
+      }
     }
-  }, [fallbackFocusRef, scrollX, scrollY])
+  }, [fallbackFocusRef, opener, scrollX, scrollY])
 
   function outside(event: MouseEvent<HTMLDialogElement>) {
     const box = event.currentTarget.getBoundingClientRect()
