@@ -282,13 +282,12 @@
   }
 
   [data-compact][data-round-active] .workspace {
-    container-type: size;
+    container: round / size;
     height: 100svh;
     padding-block: max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));
   }
 
   [data-compact][data-round-active] .training {
-    container: round / inline-size;
     --field-side: min(360px,100cqh - 65px);
     min-height: 100%;
     padding-block: 0;
@@ -307,12 +306,14 @@
   }
 }
 
-/* Reserve the field's side plus an 84px target and a 12px gap on each side. */
-@container round (min-width: calc(min(360px, 100cqh - 65px) + 192px)) {
+/* Reserve an 84px target and a 12px gap on each side. Shrink the field if
+   the toolbar (44px), gap (4px) and stacked responses (168px) cannot fit. */
+@container round (min-width: calc(min(360px, 100cqh - 65px) + 192px)) or (height < 216px) {
   [data-round-active] .training-heading > div {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    column-gap: 14px;
   }
 
   [data-compact][data-round-active] .game-region {

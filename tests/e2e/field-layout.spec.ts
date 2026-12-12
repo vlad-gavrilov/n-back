@@ -172,6 +172,8 @@ for (const layout of [
   { width: 375, height: 667, compact: true, minFrameSide: 330, flank: false },
   { width: 844, height: 390, compact: true, minFrameSide: 230, flank: false },
   { width: 480, height: 190, compact: true, minFrameSide: 110, flank: true },
+  { width: 360, height: 190, compact: true, minFrameSide: 110, flank: true },
+  { width: 320, height: 190, compact: true, minFrameSide: 96, flank: true },
 ]) test(`round controls and field fit without scrolling at ${layout.width}×${layout.height}`, async ({ page }) => {
   const { width, height, compact, minFrameSide, flank } = layout
   await page.setViewportSize({ width, height })
@@ -342,7 +344,7 @@ for (const [width, height, locale, practice] of [
 test.describe('touch response feedback', () => {
   test.use({ hasTouch: true })
 
-  for (const [width, height] of [[1000, 561], [430, 430], [480, 190]]) test(`both inputs and their feedback fit at ${width}×${height}`, async ({ page }) => {
+  for (const [width, height] of [[1000, 561], [430, 430], [480, 190], [320, 190]]) test(`both inputs and their feedback fit at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await freezeClock(page)
     await page.goto('/')
