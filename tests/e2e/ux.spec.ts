@@ -51,6 +51,26 @@ for (const width of [1024, 320]) test(`Russian sound check stays on one line wit
   await expectStatus(t.soundTestPlayed)
 })
 
+for (const action of ['sound test', 'letter sample']) test(`mobile settings reveal the ${action} error and recovery buttons with letters open`, async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.addInitScript(() => localStorage.setItem('nback-locale', 'ru'))
+  await page.route('**/audio/*.wav*', route => route.fulfill({ status: 503 }))
+  await page.goto('/')
+  const t = dictionaries.ru
+  await page.getByRole('button', { name: t.sessionSettings }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: t.audioMode, exact: true }).click()
+  await dialog.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await dialog.getByRole('button', { name: t.hearLetters }).click()
+  await dialog.getByRole('button', { name: action === 'sound test' ? t.testSound : t.playLetter('Q') }).click()
+
+  const alert = dialog.getByRole('alert')
+  await expect(alert).toContainText(t.error.load)
+  await expect(alert).toBeInViewport({ ratio: 1 })
+  await expect(alert.getByRole('button', { name: t.retrySound })).toBeInViewport({ ratio: 1 })
+  await expect(alert.getByRole('button', { name: t.useVisual })).toBeInViewport({ ratio: 1 })
+})
+
 test('sound test error and retry stay inside mobile settings', async ({ page }) => {
   await freezeClock(page)
   await page.route('**/audio/*.wav*', route => route.fulfill({ status: 503, body: 'Unavailable' }))
