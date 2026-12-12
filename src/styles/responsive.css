@@ -254,6 +254,17 @@
     align-self: center;
   }
 
+  /* Two 104px labels and their gap can be wider than the square field. */
+  [data-round-active] .answers:has(> :nth-child(2)) {
+    width: max(220px,100% - 2 * var(--field-margin));
+    justify-self: center;
+    margin-inline: 0;
+  }
+
+  [data-round-active] .answer-button {
+    padding-inline: 4px;
+  }
+
   [data-round-active] .training[data-field-layout] h1 {
     font-size: 16px;
   }

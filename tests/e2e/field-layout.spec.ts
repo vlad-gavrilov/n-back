@@ -242,6 +242,41 @@ for (const [width, height] of [[1440, 900], [375, 667], [844, 390]]) test(`the s
   expect(button.y).toBeGreaterThanOrEqual(field.y + field.height)
 })
 
+for (const size of [320, 360]) test(`Russian Dual labels and simultaneous false alarms fit at ${size}×${size}`, async ({ page }) => {
+  await page.setViewportSize({ width: size, height: size })
+  await page.addInitScript(() => localStorage.setItem('nback-locale', 'ru'))
+  await freezeClock(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Настройки раунда' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Аудио', exact: true }).click()
+  await page.getByRole('button', { name: 'Закрыть окно' }).click()
+  // Leave the targets in order. Trial 11 has no match on either channel.
+  await page.evaluate(() => { Math.random = () => 0.999 })
+  await page.getByRole('button', { name: 'Начать раунд' }).click()
+  await expect(page.locator('.countdown')).toBeVisible()
+  await page.clock.runFor(39000)
+  await page.keyboard.press('f')
+  await page.keyboard.press('j')
+  const buttons = page.locator('.answer-button')
+  await expect(buttons.locator('small')).toHaveText(['Лишнее нажатие', 'Лишнее нажатие'])
+  await page.evaluate(() => document.fonts.ready)
+  for (const button of await buttons.all()) {
+    await expect(button).toBeInViewport({ ratio: 1 })
+    await expect(button.locator('small')).toBeInViewport({ ratio: 1 })
+    // Measure the rendered text. Its nowrap container can hide horizontal overflow from boundingBox().
+    const overflow = await button.evaluate(element => {
+      const bounds = element.getBoundingClientRect()
+      return Math.max(...Array.from(element.children, child => {
+        const range = document.createRange()
+        range.selectNodeContents(child)
+        const text = range.getBoundingClientRect()
+        return Math.max(bounds.left - text.left, text.right - bounds.right)
+      }))
+    })
+    expect(overflow).toBeLessThanOrEqual(0)
+  }
+})
+
 test('Russian Dual labels fit the shortest three-row landscape layout', async ({ page }) => {
   await page.setViewportSize({ width: 620, height: 351 })
   await page.addInitScript(() => localStorage.setItem('nback-locale', 'ru'))
