@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Messages } from '../i18n'
 
 function ExampleSequence({ t }: { t: Messages }) {
   return (
-    <div className="example-sequence" aria-label={t.example}>
+    <div className="example-sequence" role="img" aria-label={t.example}>
       {[0, 8, 0].map((position, step) => (
         <div key={step}>
           <div className="example-field">
@@ -24,6 +24,15 @@ interface TutorialProps {
 
 export function Tutorial({ trialMs, onClose, t }: TutorialProps) {
   const [step, setStep] = useState(0)
+  const lesson = useRef<HTMLDivElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+
+  useLayoutEffect(() => {
+    if (step === 0) return
+    heading.current?.focus({ preventScroll: true })
+    lesson.current?.scrollIntoView({ block: 'start' })
+  }, [step])
+
   const lessons = [
     { title: t.lessonTitle0, text: t.lessonText0 },
     { title: t.lessonTitle1, text: t.lessonText1 },
@@ -32,9 +41,9 @@ export function Tutorial({ trialMs, onClose, t }: TutorialProps) {
   const last = step === lessons.length - 1
 
   return (
-    <div className="lesson">
+    <div className="lesson" ref={lesson}>
       <p className="mode-label">{t.lessonStep(step + 1)}</p>
-      <h3>{lessons[step].title}</h3>
+      <h3 ref={heading} tabIndex={-1}>{lessons[step].title}</h3>
       <p>{lessons[step].text}</p>
       {step === 0 && <ExampleSequence t={t} />}
       <button className="primary-button" onClick={last ? onClose : () => setStep(step + 1)}>

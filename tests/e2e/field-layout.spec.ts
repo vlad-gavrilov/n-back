@@ -267,6 +267,43 @@ test('Russian Dual labels fit the shortest three-row landscape layout', async ({
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(351)
 })
 
+for (const [width, height, locale, practice] of [
+  [480, 480, 'en', true],
+  [932, 430, 'en', true],
+  [820, 412, 'ru', true],
+  [390, 390, 'ru', true],
+  [390, 390, 'ru', false],
+  [360, 360, 'ru', true],
+] as const) test(`the field stays fixed and feedback fits at ${width}×${height} (${locale}, practice=${practice})`, async ({ page }) => {
+  await page.setViewportSize({ width, height })
+  await page.addInitScript(lang => localStorage.setItem('nback-locale', lang), locale)
+  await freezeClock(page)
+  await page.goto('/')
+  if (practice) {
+    await page.locator('.mobile-settings').click()
+    const settings = page.getByRole('dialog')
+    await settings.locator('.practice-toggle').click()
+    await settings.getByRole('button', { name: locale === 'ru' ? 'Тренировать позиции' : 'Practice positions' }).click()
+  } else {
+    await page.getByRole('button', { name: 'Начать раунд' }).click()
+  }
+  await expect(page.locator('.countdown')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  const field = page.locator('.field')
+  const initial = await field.boundingBox()
+  await page.clock.runFor(3000)
+  expect(await field.boundingBox()).toEqual(initial)
+  for (const delay of [6000, 24000, 3000]) { // Trials 1, 9 and 10.
+    await page.clock.runFor(delay)
+    await page.keyboard.press('Space')
+    const feedback = page.locator('.answer-button small')
+    await expect(feedback).toBeVisible()
+    await expect(feedback).toBeInViewport({ ratio: 1 })
+    expect(await field.boundingBox()).toEqual(initial)
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height)
+  }
+})
+
 test.describe('touch response feedback', () => {
   test.use({ hasTouch: true })
 

@@ -272,6 +272,29 @@ it.each(['visual', 'audio'] as const)('plays and repeats a balanced %s drill at 
   }
 })
 
+it.each(['complete', 'interrupted'] as const)('preserves the %s audio drill until its repeat is ready', async phase => {
+  const { trainer, player } = setup()
+  const origin = trainer.getSnapshot()
+  await trainer.startPractice('audio')
+  if (phase === 'complete') vi.advanceTimersByTime(69000)
+  else trainer.interrupt('stopped')
+  const previous = trainer.getSnapshot().view
+  expect(previous.phase).toBe(phase)
+
+  const pending = deferred()
+  player.prepare.mockReturnValueOnce(pending.promise)
+  const repeat = trainer.repeatPractice()
+  expect(trainer.getSnapshot()).toMatchObject({ view: previous, audio: { phase: 'loading' } })
+  pending.reject(new Error('Audio unavailable'))
+  await repeat
+  expect(trainer.getSnapshot()).toMatchObject({ view: previous, audio: { phase: 'error' } })
+
+  await trainer.retry()
+  expect(trainer.getSnapshot()).toMatchObject({ practice: 'audio', view: { phase: 'countdown' } })
+  trainer.returnFromPractice()
+  expect(trainer.getSnapshot()).toEqual(origin)
+})
+
 it.each(['hidden', 'orientation', 'audio'] as const)('retries the same audio drill after %s cancels preparation', async reason => {
   const { trainer, player } = setup()
   trainer.configure(DEFAULT_CONFIG)

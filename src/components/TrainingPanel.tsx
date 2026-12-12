@@ -29,6 +29,7 @@ function roundTitle(view: SessionView, config: SessionConfig, t: Messages) {
 export function TrainingPanel({ state, controller, headingRef, openSettings, onReturn, feedback, t }: TrainingPanelProps) {
   const { config, view, audio, practice } = state
   const active = isSessionActive(view.phase)
+  const speakingLetters = config.mode !== 'visual' && (view.phase === 'warmup' || view.phase === 'running')
   const hasField = active || view.phase === 'idle'
   const busy = audioLocksControls(audio)
   const preparingSession = audio.phase === 'loading' && audio.purpose === 'session'
@@ -43,6 +44,13 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, onR
     }
     if (view.phase === 'interrupted') interruptionHeading.current?.focus()
   }, [view.phase])
+
+  useEffect(() => {
+    // A failed Continue can leave the alert above the viewport. Only scroll for a new failure.
+    if (audio.phase === 'error' && audio.purpose === 'session') {
+      panel.current?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [audio])
 
   const back = <button className="secondary-button" onClick={onReturn}>{t.backToSession}</button>
   const start = practice ? controller.repeatPractice : controller.start
@@ -78,13 +86,15 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, onR
   }
 
   return (
-    <section ref={panel} className="training" data-field-layout={hasField || undefined} aria-label={t.trainer}>
+    <section ref={panel} className="training" data-field-layout={hasField || undefined} data-practice={practice || undefined} aria-label={t.trainer}>
       <div className="training-heading">
         <div>
           <p className="mode-label">
             {practice && `${t.practiceName} · `}{t.modeLabel(config.mode, config.n)}
           </p>
-          <h1 ref={headingRef} tabIndex={-1} aria-live="polite">{practice && view.phase === 'complete' ? t.practiceComplete : roundTitle(view, config, t)}</h1>
+          <h1 ref={headingRef} tabIndex={-1} aria-live={speakingLetters ? 'off' : 'polite'}>
+            {practice && view.phase === 'complete' ? t.practiceComplete : roundTitle(view, config, t)}
+          </h1>
         </div>
         {preparingSession && feedback}
         {active ? (

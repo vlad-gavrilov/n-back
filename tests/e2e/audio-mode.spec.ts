@@ -1,5 +1,24 @@
 import { expect, freezeClock, test } from './fixtures'
 
+for (const mode of ['Audio', 'Dual']) test(`${mode} progress stays quiet while letters play`, async ({ page }) => {
+  await freezeClock(page)
+  await page.goto('/')
+  const channels = page.getByRole('group', { name: 'Channels', exact: true })
+  await channels.getByRole('button', { name: 'Audio', exact: true }).click()
+  if (mode === 'Audio') await channels.getByRole('button', { name: 'Visual', exact: true }).click()
+  await page.getByRole('button', { name: 'Begin session' }).click()
+  const progress = page.getByRole('heading', { level: 1 })
+  await expect(progress).toHaveText('Get ready')
+  await expect(progress).toHaveAttribute('aria-live', 'polite')
+  await page.clock.runFor(3000)
+  await expect(progress).toHaveAttribute('aria-live', 'off')
+  await page.clock.runFor(6000)
+  await expect(progress).toHaveText('Trial 1 of 20')
+  await expect(progress).toHaveAttribute('aria-live', 'off')
+  await page.clock.runFor(60000)
+  await expect(progress).toHaveAttribute('aria-live', 'polite')
+})
+
 test('Audio mode uses one channel, a neutral field and the two single-channel shortcuts', async ({ page }) => {
   await freezeClock(page)
   await page.goto('/')

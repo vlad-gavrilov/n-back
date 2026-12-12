@@ -71,6 +71,7 @@ footer button {
 /* Audio errors */
 
 .error-message {
+  scroll-margin-block: 12px;
   background: var(--accent-soft);
   border-left: 3px solid var(--accent);
   padding: 16px;
@@ -222,8 +223,17 @@ dialog::backdrop {
 
 /* Tutorial and research */
 
+.lesson {
+  scroll-margin-block-start: 12px;
+}
+
 .lesson h3 {
   font-size: 21px;
+}
+
+.lesson h3:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 5px;
 }
 
 .lesson p,
@@ -263,6 +273,10 @@ dialog::backdrop {
 .example-field i {
   border-radius: 50%;
   background: var(--dot);
+}
+
+.example-field i:not(.on) {
+  transform: scale(.55);
 }
 
 .example-field i.on {

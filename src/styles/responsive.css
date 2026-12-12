@@ -236,9 +236,22 @@
   }
 }
 
-@media (orientation:landscape) and (350px < height <= 410px) {
+/* The longer practice label can wrap above the progress line. */
+@media (height > 430px) {
+  [data-compact][data-round-active] .training[data-practice] {
+    --toolbar-height: 60px;
+  }
+}
+
+@media (350px < height <= 430px), (orientation:portrait) and (height <= 350px) {
   [data-round-active] .training {
     --toolbar-height: 52px;
+  }
+
+  /* Let small square windows fit the longest progress label on one line. */
+  [data-round-active] .training[data-field-layout] .training-heading {
+    width: max(186px,100% - 2 * var(--field-margin));
+    align-self: center;
   }
 
   [data-round-active] .training[data-field-layout] h1 {

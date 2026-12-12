@@ -187,8 +187,10 @@ test('completed Dual results stay locked while Continue prepares sound and then 
 test('retry starts the recommended level selected on the results screen', async ({ page }) => {
   await startRound(page, 'dual')
   await page.clock.runFor(60000)
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   const next = page.getByRole('button', { name: 'Continue at 1-back' })
-  await expect(next).toBeVisible()
+  await expect(next).toBeInViewport()
   await page.evaluate(() => {
     const context = (window as unknown as TestAudioWindow).__testAudioContext
     const resume = context.resume.bind(context)
@@ -199,8 +201,18 @@ test('retry starts the recommended level selected on the results screen', async 
   })
   await next.click()
   const alert = page.getByRole('alert')
-  await expect(alert).toBeVisible()
+  await expect(alert).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole('heading', { name: 'Round complete' })).toBeVisible()
+
+  // Closing settings should restore the user's place, even with the previous error still present.
+  const adjust = page.getByRole('button', { name: 'Adjust session' })
+  await adjust.scrollIntoViewIfNeeded()
+  const resultsScroll = await page.evaluate(() => scrollY)
+  await adjust.click()
+  await page.getByRole('button', { name: 'Close dialog' }).click()
+  await expect(adjust).toBeFocused()
+  expect(await page.evaluate(() => scrollY)).toBe(resultsScroll)
+
   await alert.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { name: 'Get ready' })).toBeVisible()
   await expect(page.locator('.training-heading .mode-label')).toHaveText('Position + sound / 1-back')

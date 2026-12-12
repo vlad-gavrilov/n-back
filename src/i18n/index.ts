@@ -5,7 +5,7 @@ import { ru } from './ru'
 export type { Messages } from './en'
 export const locales = ['en', 'ru'] as const
 export type Locale = typeof locales[number]
-export const localeNames: Record<Locale, string> = { en: 'English', ru: 'Русский' }
+export const localeNames: Record<Locale, string> = { en: 'EN — English', ru: 'RU — Русский' }
 export const dictionaries: Record<Locale, Messages> = { en, ru }
 
 export function initialLocale(): Locale {

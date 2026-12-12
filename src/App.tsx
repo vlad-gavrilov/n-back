@@ -12,7 +12,11 @@ import { usePreferences } from './preferences/usePreferences'
 import { audioLocksControls } from './training/controller'
 import { useTraining } from './training/useTraining'
 
-type Dialog = 'help' | 'settings' | 'research'
+interface Dialog {
+  kind: 'help' | 'settings' | 'research'
+  scrollX: number
+  scrollY: number
+}
 
 // A 240px sidebar and the page gutters leave about 520px for the field at 864px.
 const compactSettingsQuery = '(max-width:864px), (orientation:landscape) and (max-height:560px)'
@@ -36,9 +40,10 @@ export default function App() {
   const locked = active || audioLocksControls(audio)
   useEffect(installFocusModality, [])
 
-  function openDialog(next: Dialog, opener: HTMLButtonElement) {
+  function openDialog(kind: Dialog['kind'], opener: HTMLButtonElement) {
     opener.focus({ preventScroll: true })
-    setDialog(next)
+    // Capture the page before moving audio feedback into settings shortens the results.
+    setDialog({ kind, scrollX: window.scrollX, scrollY: window.scrollY })
   }
 
   function startPractice(channel: Channel) {
@@ -68,10 +73,10 @@ export default function App() {
   const feedback = (!isLetterFeedback || letterFeedbackVisible) && <AudioFeedback audio={audio} t={t} onRetry={retryAudio}
     onUseVisual={state.practice ? undefined : () => controller.configure({ ...config, mode: 'visual' })} />
   const testFeedback = audio.phase !== 'idle' && audio.purpose !== 'session'
-  const feedbackInSidebar = dialog !== 'settings' && testFeedback && !compact
+  const feedbackInSidebar = dialog?.kind !== 'settings' && testFeedback && !compact
   const settingsProps = {
     config, locked: locked || Boolean(state.practice), onChange: controller.configure,
-    onPractice: startPractice, onTestSound: testSound, isLetterFeedback,
+    onPractice: startPractice, onTestSound: testSound,
     onCollapseLetters: () => setLetterFeedbackVisible(false), t,
   }
   const languageControl = <LanguageSwitch locale={locale} onChange={setLocale} disabled={locked} label={t.language} />
@@ -88,7 +93,7 @@ export default function App() {
         </aside>
         <TrainingPanel state={state} controller={controller} headingRef={heading} onReturn={returnFromPractice} t={t}
           openSettings={opener => openDialog('settings', opener)}
-          feedback={dialog !== 'settings' && !feedbackInSidebar && feedback} />
+          feedback={dialog?.kind !== 'settings' && !feedbackInSidebar && feedback} />
       </main>
       <footer>
         <span>{t.footer}</span>
@@ -99,11 +104,11 @@ export default function App() {
         <a href="https://vlad-gavrilov.dev/">{t.byAuthor}</a>
       </footer>
       {dialog && (
-        <Modal title={titles[dialog]} close={() => setDialog(null)} t={t}
+        <Modal title={titles[dialog.kind]} close={() => setDialog(null)} t={t} scrollX={dialog.scrollX} scrollY={dialog.scrollY}
           languageControl={languageControl} fallbackFocusRef={heading}>
-          {dialog === 'settings' && <SessionSettings {...settingsProps} feedback={feedback} />}
-          {dialog === 'research' && <Research t={t} />}
-          {dialog === 'help' && <Tutorial t={t} trialMs={config.trialMs} onClose={() => setDialog(null)} />}
+          {dialog.kind === 'settings' && <SessionSettings {...settingsProps} feedback={feedback} />}
+          {dialog.kind === 'research' && <Research t={t} />}
+          {dialog.kind === 'help' && <Tutorial t={t} trialMs={config.trialMs} onClose={() => setDialog(null)} />}
         </Modal>
       )}
     </div>

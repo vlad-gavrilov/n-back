@@ -1,5 +1,40 @@
 import { expect, test } from './fixtures'
 
+for (const [width, height] of [[568, 260], [480, 190]]) test(`advancing the tutorial reveals each new step at ${width}×${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height })
+  await page.addInitScript(() => localStorage.setItem('nback-locale', 'ru'))
+  await page.goto('/')
+  const opener = page.getByRole('button', { name: 'Как играть' })
+  await opener.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('heading', { level: 2 })).toBeFocused()
+  const heading = dialog.getByRole('heading', { level: 3 })
+  for (const step of [2, 3]) {
+    const next = dialog.getByRole('button', { name: 'Далее' })
+    if (step === 2) await next.click()
+    else await next.press('Enter')
+    await expect(heading).toBeFocused()
+    await expect(dialog.getByText(`Шаг ${step} из 3`)).toBeInViewport({ ratio: 1 })
+    await expect(heading).toBeInViewport({ ratio: 1 })
+  }
+  await dialog.getByRole('button', { name: 'Все понятно' }).click()
+  await expect(opener).toBeFocused()
+})
+
+test('tutorial markers distinguish the active cell by size in dark mode', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'How to play' }).click()
+  const example = page.getByRole('img', { name: /Example: top left/ })
+  const fields = example.locator('.example-field')
+  await expect(fields).toHaveCount(3)
+  for (const field of await fields.all()) {
+    const active = await field.locator('i.on').boundingBox()
+    const idle = await field.locator('i:not(.on)').first().boundingBox()
+    expect(active!.width).toBeGreaterThan(1.5 * idle!.width)
+  }
+})
+
 test.describe('touch backdrop', () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 900 } })
 

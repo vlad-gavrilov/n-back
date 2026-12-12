@@ -3,13 +3,15 @@ import { type Messages } from '../i18n'
 
 const lockedProperties = ['position', 'top', 'left', 'width', 'overflow', 'padding-right'] as const
 
-export function Modal({ title, children, close, t, languageControl, fallbackFocusRef }: {
+export function Modal({ title, children, close, t, languageControl, fallbackFocusRef, scrollX, scrollY }: {
   title: string
   children: ReactNode
   close: () => void
   t: Messages
   languageControl: ReactNode
   fallbackFocusRef: RefObject<HTMLElement | null>
+  scrollX: number
+  scrollY: number
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -18,7 +20,6 @@ export function Modal({ title, children, close, t, languageControl, fallbackFocu
   useEffect(() => {
     const dialog = ref.current!
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const { scrollX, scrollY } = window
     const body = document.body
     const savedStyles = lockedProperties.map(property => [property, body.style.getPropertyValue(property), body.style.getPropertyPriority(property)] as const)
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
@@ -43,7 +44,7 @@ export function Modal({ title, children, close, t, languageControl, fallbackFocu
       target?.focus({ preventScroll: true })
       window.scrollTo(scrollX, scrollY)
     }
-  }, [fallbackFocusRef])
+  }, [fallbackFocusRef, scrollX, scrollY])
 
   function outside(event: MouseEvent<HTMLDialogElement>) {
     const box = event.currentTarget.getBoundingClientRect()

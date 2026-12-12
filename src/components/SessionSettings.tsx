@@ -8,7 +8,6 @@ interface SessionSettingsProps {
   onPractice: (channel: Channel) => void
   onChange: (next: SessionConfig) => void
   onTestSound: (letter?: Letter) => void
-  isLetterFeedback: boolean
   onCollapseLetters: () => void
   feedback: ReactNode
   t: Messages
@@ -32,9 +31,9 @@ function Stepper({ decreaseLabel, increaseLabel, onDecrease, onIncrease, childre
   )
 }
 
-type SoundCheckProps = Pick<SessionSettingsProps, 'locked' | 'onTestSound' | 'feedback' | 'isLetterFeedback' | 'onCollapseLetters' | 't'>
+type SoundCheckProps = Pick<SessionSettingsProps, 'locked' | 'onTestSound' | 'feedback' | 'onCollapseLetters' | 't'>
 
-function SoundCheck({ locked, onTestSound, feedback, isLetterFeedback, onCollapseLetters, t }: SoundCheckProps) {
+function SoundCheck({ locked, onTestSound, feedback, onCollapseLetters, t }: SoundCheckProps) {
   const [expanded, setExpanded] = useState(false)
   const samplesId = useId()
 
@@ -63,7 +62,7 @@ function SoundCheck({ locked, onTestSound, feedback, isLetterFeedback, onCollaps
           ))}
         </div>
       </div>
-      {(!isLetterFeedback || expanded) && feedback}
+      {feedback}
     </div>
   )
 }

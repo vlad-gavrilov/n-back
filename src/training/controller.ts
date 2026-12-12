@@ -134,7 +134,9 @@ export class TrainingController {
     const pending = new AbortController()
     this.preparation = pending
     this.update({
-      ...(practice && { practice, config: { ...this.state.config, mode: practice }, view: createIdleView() }),
+      ...(practice && !this.state.practice && {
+        practice, config: { ...this.state.config, mode: practice }, view: createIdleView(),
+      }),
       audio: { ...request, phase: 'loading' },
     })
     try {

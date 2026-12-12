@@ -1,5 +1,6 @@
 import { expect, freezeClock, test } from './fixtures'
 import { tabToNextControl } from './keyboard-navigation'
+import { localeNames } from '../../src/i18n'
 
 test.use({ hasTouch: true, viewport: { width: 360, height: 800 } })
 
@@ -11,7 +12,7 @@ test('touch dialogs return focus quietly and keyboard restores the indicator', a
   await expect(dialog.getByRole('heading', { level: 2 })).toBeFocused()
   expect(await dialog.getByRole('heading', { level: 2 }).evaluate(el => getComputedStyle(el).outlineStyle)).toBe('none')
   await tabToNextControl(page, browserName)
-  const english = dialog.getByRole('button', { name: 'English', exact: true })
+  const english = dialog.getByRole('button', { name: localeNames.en, exact: true })
   await expect(english).toBeFocused()
   expect(await english.evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid')
   await dialog.getByRole('button', { name: 'Close dialog' }).tap()
