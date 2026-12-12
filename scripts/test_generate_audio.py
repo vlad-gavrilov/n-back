@@ -143,6 +143,30 @@ class LetterAudioTests(unittest.TestCase):
         self.assertEqual(companion.read_text(), "keep me")
         self.assertTrue(self.staging.exists())
 
+    def test_install_preserves_unrelated_files_in_transaction_directory(self):
+        for letter in LETTERS:
+            tone(self.staging / f"{letter}.wav")
+        transaction = self.output.parent.parent / ".audio-install"
+        transaction.mkdir()
+        note = transaction / "notes.txt"
+        note.write_text("keep me")
+        audio.install_set(self.staging, self.output)
+        self.assertEqual(note.read_text(), "keep me")
+        self.assertFalse((transaction / "previous").exists())
+        self.assertEqual(len(audio.validate_set(self.output)), 8)
+
+    def test_install_rejects_a_linked_transaction_directory(self):
+        root = self.output.parent.parent
+        transaction = root / ".audio-install"
+        try:
+            transaction.symlink_to(self.staging, target_is_directory=True)
+        except OSError as error:
+            self.skipTest(f"Directory symlinks are unavailable: {error}")
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            audio.install_set(self.staging, self.output)
+        self.assertTrue(transaction.is_symlink())
+        self.assertTrue(self.output.is_dir())
+
     def interrupt_swap(self):
         for letter in LETTERS:
             tone(self.staging / f"{letter}.wav")

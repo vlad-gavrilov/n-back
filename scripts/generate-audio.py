@@ -174,14 +174,20 @@ def install_set(staging, output, prepare=None):
                 raise ValueError(f"Cannot replace non-file recording path: {name}")
         return replaced
 
-    def retire_transaction():
-        return transaction.rename(project / ".cache" / f"audio-backup-{uuid4().hex}")
+    def retire_backup():
+        # Only "previous" belongs to this swap. Leave any siblings in place.
+        retired = backup.rename(project / ".cache" / f"audio-backup-{uuid4().hex}")
+        if not any(transaction.iterdir()):
+            transaction.rmdir()
+        return retired
 
     with installation_lock(project):
+        if transaction.is_symlink():
+            raise ValueError(f"Cannot install through a directory symlink: {transaction}")
         if backup.exists():
             if output.exists():
                 # The output may have been recreated independently after a crash.
-                saved = retire_transaction() / "previous"
+                saved = retire_backup()
                 print(f"Kept the interrupted installation's previous files at {saved}", file=sys.stderr)
             else:
                 backup.rename(output)
@@ -199,7 +205,7 @@ def install_set(staging, output, prepare=None):
                 backup.rename(output)
             raise
         if backup.exists():
-            retired = retire_transaction()
+            retired = retire_backup()
             try:
                 shutil.rmtree(retired)
             except OSError as error:
