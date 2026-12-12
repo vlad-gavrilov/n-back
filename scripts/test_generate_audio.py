@@ -281,6 +281,28 @@ audio.install_set(staging, output)
             with self.assertRaisesRegex(ValueError, "Excessive surrounding silence"):
                 audio.validate(self.clip)
 
+    def test_fades_on_offset_silence_keep_the_50_ms_limit_at_each_edge(self):
+        # 50 ms is 1102.5 samples. Check the two adjacent frames before rounding.
+        for bias in (-100, 100):
+            voiced = [bias + value for value in (4000, -4000) * 2205]
+            for edge in ("leading", "trailing"):
+                for frames in (1102, 1103, 2205):
+                    with self.subTest(bias=bias, edge=edge, frames=frames):
+                        padding = [bias] * frames
+                        samples = padding + voiced if edge == "leading" else voiced + padding
+                        audio.prepare_clip(samples, 0, 300, self.clip)
+                        if frames == 1102:
+                            self.assertEqual(audio.validate(self.clip)[f"{edge}_ms"], 50.0)
+                        else:
+                            with self.assertRaisesRegex(ValueError, "Excessive surrounding silence"):
+                                audio.validate(self.clip)
+
+    def test_signal_inside_the_fade_counts_as_audio(self):
+        audio.prepare_clip([4000, -4000] * 2205, 0, 200, self.clip)
+        metrics = audio.validate(self.clip)
+        self.assertLess(metrics["leading_ms"], 1)
+        self.assertLess(metrics["trailing_ms"], 1)
+
     def test_shipped_check_only_allows_canonical_wav_paths_in_public(self):
         scripts = self.output.parent.parent / "scripts"
         scripts.mkdir()

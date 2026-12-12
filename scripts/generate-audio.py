@@ -43,6 +43,7 @@ APPROVED_SHA256 = {
     "W.wav": "1bab28c54881cc0327aa8e17a3dff5f6e89c0c38ca97dd8dcf7d7f1154b2aea0",
 }
 SAMPLE_RATE = 22050
+FADE_FRAMES = round(SAMPLE_RATE * 0.008)
 FULL_SCALE = 32768
 PEAK_LIMIT = int((FULL_SCALE - 1) * 0.9)
 RMS_TARGET = FULL_SCALE * 0.10  # -20 dBFS active RMS
@@ -79,10 +80,9 @@ def decode_source():
 def prepare_clip(recording, start_ms, end_ms, destination):
     samples = recording[round(start_ms * SAMPLE_RATE / 1000):round(end_ms * SAMPLE_RATE / 1000)]
     # Taper the room tone at each cut to avoid a click when playback starts/stops.
-    fade = round(SAMPLE_RATE * 0.008)
-    for i in range(fade):
-        samples[i] = round(samples[i] * i / fade)
-        samples[-1 - i] = round(samples[-1 - i] * i / fade)
+    for i in range(FADE_FRAMES):
+        samples[i] = round(samples[i] * i / FADE_FRAMES)
+        samples[-1 - i] = round(samples[-1 - i] * i / FADE_FRAMES)
     rms = active_rms(samples, destination.name)
     gain = min(RMS_TARGET / rms, PEAK_LIMIT / max(map(abs, samples)))
     samples = array("h", (round(value * gain) for value in samples))
@@ -91,6 +91,18 @@ def prepare_clip(recording, start_ms, end_ms, destination):
     with wave.open(str(destination), "wb") as clip:
         clip.setparams((1, 2, SAMPLE_RATE, 0, "NONE", "not compressed"))
         clip.writeframes(samples.tobytes())
+
+
+def edge_silence_seconds(samples, threshold):
+    # Fading a constant DC offset produces a ramp. Use its endpoint as the
+    # baseline only if the ramp fits, so early speech still counts from frame 0.
+    slope = (samples[FADE_FRAMES] - samples[0]) / FADE_FRAMES
+    ramp = all(abs(samples[i] - samples[0] - slope * i) <= threshold for i in range(FADE_FRAMES))
+    start = FADE_FRAMES if ramp else 0
+    for i in range(start, len(samples)):
+        if abs(samples[i] - samples[start]) > threshold:
+            return i / SAMPLE_RATE
+    return len(samples) / SAMPLE_RATE
 
 
 def validate(path):
@@ -118,8 +130,8 @@ def validate(path):
     # Silent padding can have a different DC level from the voiced interval.
     # Measure departures from the baseline at each edge independently.
     threshold = max(32, max(map(abs, centered)) * 0.003)
-    leading = next(i for i, value in enumerate(samples) if abs(value - samples[0]) > threshold) / SAMPLE_RATE
-    trailing = next(i for i, value in enumerate(reversed(samples)) if abs(value - samples[-1]) > threshold) / SAMPLE_RATE
+    leading = edge_silence_seconds(samples, threshold)
+    trailing = edge_silence_seconds(samples[::-1], threshold)
     if leading > 0.05 or trailing > 0.05:
         raise ValueError(f"Excessive surrounding silence: {path.name}")
     rms = active_rms(centered, path.name)
