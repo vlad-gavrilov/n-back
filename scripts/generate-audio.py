@@ -51,6 +51,7 @@ MIN_RMS = FULL_SCALE * 10 ** (-35 / 20)
 
 
 def from_little_endian(data):
+    # FFmpeg emits raw s16le. The wave module handles byte order itself.
     samples = array("h", data)
     if sys.byteorder != "little":
         samples.byteswap()
@@ -86,8 +87,6 @@ def prepare_clip(recording, start_ms, end_ms, destination):
     rms = active_rms(samples, destination.name)
     gain = min(RMS_TARGET / rms, PEAK_LIMIT / max(map(abs, samples)))
     samples = array("h", (round(value * gain) for value in samples))
-    if sys.byteorder != "little":
-        samples.byteswap()
     with wave.open(str(destination), "wb") as clip:
         clip.setparams((1, 2, SAMPLE_RATE, 0, "NONE", "not compressed"))
         clip.writeframes(samples.tobytes())
@@ -119,7 +118,7 @@ def validate(path):
     duration = frames / SAMPLE_RATE
     if not 0.1 <= duration <= 0.75:
         raise ValueError(f"Unexpected duration for {path.name}: {duration:.4f}s")
-    samples = from_little_endian(data)
+    samples = array("h", data)
     bias = sum(samples) / len(samples)
     centered = [value - bias for value in samples]
     if sum(value * value for value in centered) < len(centered) * MIN_RMS ** 2:

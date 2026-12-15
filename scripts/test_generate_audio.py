@@ -22,7 +22,7 @@ def tone(path, frames=4410, amplitude=4000, bias=0):
     samples = [bias + round(amplitude * math.sin(i * 0.1)) for i in range(frames)]
     with wave.open(str(path), "wb") as clip:
         clip.setparams((1, 2, 22050, 0, "NONE", "not compressed"))
-        clip.writeframes(struct.pack(f"<{frames}h", *samples))
+        clip.writeframes(struct.pack(f"={frames}h", *samples))
 
 
 class LetterAudioTests(unittest.TestCase):
@@ -34,6 +34,22 @@ class LetterAudioTests(unittest.TestCase):
         self.output = Path(temporary.name) / "public" / "audio"
         self.output.mkdir(parents=True)
         self.clip = self.staging / "W.wav"
+
+    # Simulate the generator's host byte order only. The real wave and array
+    # modules always agree on the native byte order of frames exchanged in memory.
+    def test_validation_reads_native_wave_frames(self):
+        tone(self.clip)
+        with patch.object(audio, "sys", byteorder="big"):
+            self.assertEqual(audio.validate(self.clip)["peak"], 4000)
+
+    def test_generated_wav_is_identical_on_both_byte_orders(self):
+        recording = [4000, -4000] * 2205
+        with patch.object(audio, "sys", byteorder="little"):
+            audio.prepare_clip(recording, 0, 200, self.clip)
+        expected = self.clip.read_bytes()
+        with patch.object(audio, "sys", byteorder="big"):
+            audio.prepare_clip(recording, 0, 200, self.clip)
+        self.assertEqual(self.clip.read_bytes(), expected)
 
     def test_rejects_payload_shorter_than_its_header(self):
         tone(self.clip)
@@ -269,7 +285,7 @@ audio.install_set(staging, output)
         for order in (samples, list(reversed(samples))):
             with wave.open(str(self.clip), "wb") as clip:
                 clip.setparams((1, 2, 22050, 0, "NONE", "not compressed"))
-                clip.writeframes(struct.pack(f"<{len(order)}h", *order))
+                clip.writeframes(struct.pack(f"={len(order)}h", *order))
             with self.assertRaisesRegex(ValueError, "W.wav"):
                 audio.validate(self.clip)
 

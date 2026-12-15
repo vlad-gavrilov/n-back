@@ -6,6 +6,11 @@ playwright-report/
 .DS_Store
 .cache/
 *.tsbuildinfo
+__pycache__/
+
+# Staging and recovery directories left by interrupted audio generation
+/.letter-audio-*/
+/.audio-install/previous/
 
 # Local editor settings and development notes
 .idea/
