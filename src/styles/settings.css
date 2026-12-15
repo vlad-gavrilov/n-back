@@ -150,47 +150,36 @@ dialog:has(> .session-settings) {
 
 .mode-choices {
   display: grid;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--field);
 }
 
 .mode-choices button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 14px;
+  padding-inline: 2px;
+  border-radius: 9px;
   font-size: 13px;
-  font-weight: 600;
-  text-align: start;
-}
-
-.mode-choices button + button {
-  border-top: 1px solid var(--line);
+  font-weight: 500;
 }
 
 .mode-choices button[aria-pressed=true] {
-  background: var(--accent-soft);
+  background: var(--surface);
+  box-shadow: 0 2px 5px #0001;
   color: var(--accent);
+  font-weight: 700;
 }
 
-.mode-choices button[aria-pressed=true]::after {
-  content: '';
-  width: 7px;
-  height: 12px;
-  margin-inline-end: 3px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
+:root[data-theme=dark] .mode-choices button[aria-pressed=true] {
+  background: var(--accent-soft);
 }
 
 .mode-choices button:focus-visible {
-  outline-offset: -4px;
+  outline-offset: 0;
 }
 
-/* Short desktop windows fit both channels on one row. Keep 44px targets
-   and add the sound feedback row only when there is a message. */
+/* Keep 44px targets on short desktops and reserve sound feedback space only when needed. */
 @media (height < 768px) {
   .settings .section-heading {
     margin-bottom: 4px;
@@ -208,19 +197,6 @@ dialog:has(> .session-settings) {
     margin-bottom: var(--settings-gap);
   }
 
-  .settings .mode-choices {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .settings .mode-choices button {
-    padding-inline: 8px;
-  }
-
-  .settings .mode-choices button + button {
-    border-top: 0;
-    border-left: 1px solid var(--line);
-  }
-
   .settings .channel-options {
     --divider-space: var(--settings-gap);
     grid-template-rows: repeat(2,minmax(44px,auto));
@@ -228,12 +204,6 @@ dialog:has(> .session-settings) {
 
   .settings .sound-check {
     grid-template-rows: auto;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .mode-choices button[aria-pressed=false]:enabled:hover {
-    background: var(--field);
   }
 }
 

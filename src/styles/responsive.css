@@ -354,8 +354,12 @@
 /* Pointer interaction and motion */
 
 @media (hover:hover) {
-  button:not(:disabled):hover {
+  button:not(:disabled,[aria-pressed]):hover {
     background-color: var(--accent-soft);
+  }
+
+  button[aria-pressed=false]:enabled:hover {
+    background-color: color-mix(in srgb,var(--ink) 6%,transparent);
   }
 
   .primary-button:not(:disabled):hover {

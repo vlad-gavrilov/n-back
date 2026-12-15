@@ -15,16 +15,30 @@ for (const source of ['saved', 'system with storage blocked']) {
   })
 }
 
-test('the selected language stays recognizable without color', async ({ page, browserName }) => {
-  if (browserName !== 'webkit') await page.emulateMedia({ forcedColors: 'active' })
+test('language selection uses a filled button without underlining the label', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   const english = page.locator('.topbar .language-switch [lang=en]')
   const russian = page.locator('.topbar .language-switch [lang=ru]')
-  await expect(english).toHaveCSS('text-decoration-line', 'underline')
-  await expect(russian).toHaveCSS('text-decoration-line', 'none')
-  await russian.click()
   await expect(english).toHaveCSS('text-decoration-line', 'none')
-  await expect(russian).toHaveCSS('text-decoration-line', 'underline')
+  const fill = await english.evaluate(button => getComputedStyle(button).backgroundColor)
+  await russian.hover()
+  await expect(russian).not.toHaveCSS('background-color', fill)
+  await russian.click()
+  await expect(russian).toHaveCSS('text-decoration-line', 'none')
+  await expect(russian).toHaveCSS('background-color', fill)
+  await expect(english).not.toHaveCSS('background-color', fill)
+})
+
+test('forced colors distinguish selected languages and channels with a border', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'WebKit does not emulate forced colors')
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/')
+  for (const selector of ['.topbar .language-switch', 'aside .mode-choices']) {
+    const group = page.locator(selector)
+    await expect(group.locator('[aria-pressed=true]')).toHaveCSS('border-style', 'solid')
+    await expect(group.locator('[aria-pressed=false]')).toHaveCSS('border-style', 'none')
+  }
 })
 
 test('uses the system theme on each visit until a manual choice is saved', async ({ page }) => {

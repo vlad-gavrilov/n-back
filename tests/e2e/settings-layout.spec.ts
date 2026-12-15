@@ -77,16 +77,15 @@ for (const width of [865, 320]) {
       const audio = mode.getByRole('button', { name: locale === 'ru' ? 'Аудио' : 'Audio', exact: true })
       const field = settings.getByRole('combobox', { name: locale === 'ru' ? 'Размер поля' : 'Field size' })
       const soundTest = settings.getByRole('button', { name: locale === 'ru' ? 'Проверить звук' : 'Test sound' })
-      const rows = mode.getByRole('button')
-      await expect(rows).toHaveCount(2)
-      const [top, bottom] = await rows.evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().toJSON()))
-      for (const box of [top, bottom]) {
-        // The rows sit inside a 1px border; Firefox reports fractional viewport coordinates.
-        expect(Math.abs(box.x - rail.x)).toBeLessThan(1.01)
-        expect(Math.abs(box.right - rail.x - rail.width)).toBeLessThan(1.01)
-        expect(box.height).toBeGreaterThanOrEqual(44)
-      }
-      expect(bottom.y).toBeGreaterThanOrEqual(top.bottom)
+      const channels = mode.getByRole('button')
+      await expect(channels).toHaveCount(2)
+      const left = (await visual.boundingBox())!
+      const right = (await audio.boundingBox())!
+      expect(left.y).toBe(right.y)
+      expect(left.x + left.width).toBeLessThanOrEqual(right.x)
+      expect(Math.abs(left.width - right.width)).toBeLessThanOrEqual(1)
+      expect(Math.min(left.height, right.height)).toBeGreaterThanOrEqual(44)
+      expect(await channels.evaluateAll(buttons => buttons.every(button => button.scrollWidth <= button.clientWidth))).toBe(true)
 
       await expect(visual).toHaveAttribute('aria-pressed', 'true')
       await expect(audio).toHaveAttribute('aria-pressed', 'false')
@@ -101,6 +100,8 @@ for (const width of [865, 320]) {
       await audio.press('Space')
       await expect(audio).toHaveAttribute('aria-pressed', 'true')
       await expect(visual).toHaveAttribute('aria-pressed', 'true')
+      await expect(audio).toHaveCSS('background-color', selectedFill)
+      await expect(visual).toHaveCSS('background-color', selectedFill)
       await expect(field).toBeVisible()
       await expect(soundTest).toBeVisible()
       const soundButton = await soundTest.evaluate(button => {
@@ -111,7 +112,7 @@ for (const width of [865, 320]) {
       expect(Math.abs(soundButton.width - first.width), 'practice and sound share a column edge').toBeLessThanOrEqual(1)
       expect(soundButton.lines, 'sound action label fits on one line').toBe(1)
 
-      await visual.click({ position: { x: top.width - 8, y: top.height / 2 } })
+      await visual.click({ position: { x: left.width - 8, y: left.height / 2 } })
       await expect(visual).toHaveAttribute('aria-pressed', 'false')
       await expect(audio).toBeEnabled()
       await audio.press('Space')

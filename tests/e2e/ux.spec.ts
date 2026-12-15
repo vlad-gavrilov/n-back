@@ -212,6 +212,26 @@ for (const mobile of [false, true]) test(`adjust settings preserves results unti
   await expect(page.locator('.results')).toHaveCount(0)
 })
 
+for (const locale of locales) test(`interrupted practice actions have equal widths in ${locale}`, async ({ page }) => {
+  const t = dictionaries[locale]
+  await page.addInitScript(lang => localStorage.setItem('nback-locale', lang), locale)
+  await page.goto('/')
+  await page.getByRole('button', { name: t.practiceNear, exact: true }).click()
+  await page.getByRole('button', { name: t.practicePositions }).click()
+  await page.getByRole('button', { name: t.stop }).click()
+  const card = page.locator('.interruption-card')
+  await expect(card).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 850 })
+    const restart = (await card.getByRole('button', { name: t.startFresh }).boundingBox())!
+    const back = (await card.getByRole('button', { name: t.backToSession }).boundingBox())!
+    expect(restart.x).toBe(back.x)
+    expect(restart.width).toBe(back.width)
+    expect(restart.y + restart.height).toBeLessThanOrEqual(back.y)
+  }
+})
+
 for (const [width, height] of [[320,850],[430,700],[430,932],[568,320],[932,430],[744,1133],[1133,744],[1440,900]]) test(`interruption card layout and focus at ${width}×${height} in both languages/themes`, async ({ page }) => {
   await page.setViewportSize({ width, height })
   await page.goto('/')

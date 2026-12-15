@@ -2,7 +2,7 @@
 
 ## Set up a round
 
-Under **Channels**, select **Visual** to match positions, **Audio** to match spoken letters, or both for Dual. A checkmark shows each active channel. Pressing the last active channel keeps it selected. To switch between single-channel modes, turn the other channel on first. In Audio mode, the field shows a stationary center mark.
+Under **Channels**, select **Visual** to match positions, **Audio** to match spoken letters, or both for Dual. Selected channels are highlighted in bold. Pressing the last active channel keeps it selected. To switch between single-channel modes, turn the other channel on first. In Audio mode, the field shows a stationary center mark.
 
 Set N from 1 to 9 and pick a trial interval from 1 to 6 seconds. With live feedback off, the game confirms each response with **Registered** and shows the score at the end. The bottom of the settings panel holds the controls for your selected channels. With **Visual** enabled, you can choose a field from 2×2 to 6×6 there. For the scoring formula and how the game recommends the next level, see [Exercise parameters and research](research.md).
 

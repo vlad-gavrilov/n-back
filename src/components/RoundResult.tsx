@@ -102,8 +102,10 @@ export function InterruptionCard({ reason, headingRef, busy, switchAction, prepa
       <h2 id="interruption-title" ref={headingRef} tabIndex={-1}>{t.roundInterrupted}</h2>
       <p>{t.reason[reason]}</p>
       <p className="interruption-score">{t.notScored}</p>
-      <button className="primary-button" disabled={busy} onClick={() => onStart()}>{preparingSession ? t.preparing : t.startFresh}</button>
-      {switchAction}
+      <div className="interruption-actions">
+        <button className="primary-button" disabled={busy} onClick={() => onStart()}>{preparingSession ? t.preparing : t.startFresh}</button>
+        {switchAction}
+      </div>
     </section>
   )
 }
