@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#F5F6F8"/><g fill="#365D86"><circle cx="17" cy="27" r="6"/><circle cx="32" cy="39" r="6" opacity=".5"/><circle cx="47" cy="22" r="6" opacity=".25"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #151820 }
+      path { fill: #eef1f7 }
+      circle { fill: #9abbe0 }
+    }
+  </style>
+  <rect width="40" height="40" rx="9.6" fill="#f5f6f8"/>
+  <g transform="translate(9 8)" fill="#365d86">
+    <path fill="#1e2230" d="M.55 16.35V2.63C.55 -.27 3.6 -1.04 5.1 1.03L17.35 17.38V7.65H21.45V21.37C21.45 24.27 18.4 25.04 16.9 22.97L4.65 6.62V16.35Z"/>
+    <circle cx="2.6" cy="21.42" r="2.6"/>
+    <circle cx="19.40" cy="2.58" r="2.6"/>
+  </g>
+</svg>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { localeNames, locales, type Locale, type Messages } from '../i18n'
+import { Wordmark } from './Wordmark'
 
 interface LanguageSwitchProps {
   locale: Locale
@@ -35,8 +36,8 @@ export function AppHeader({ t, locked, theme, toggleTheme, languageControl, onHe
   return (
     <header className="topbar">
       <a className="wordmark" href="./" aria-label={t.home}>
-        <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
-        N-back<span className="brand-caption">{t.caption}</span>
+        <Wordmark />
+        <span className="brand-caption">{t.caption}</span>
       </a>
       <nav aria-label={t.navigation}>
         <button disabled={locked} onClick={event => onHelp(event.currentTarget)}>{t.help}</button>

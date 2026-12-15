@@ -151,44 +151,21 @@ p {
   white-space: nowrap;
   flex-shrink: 0;
   align-items: center;
-  gap: 13px;
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: -1.2px;
+  min-height: 44px;
+  gap: 20px;
+}
+
+.wordmark svg {
+  height: 22px;
+  width: auto;
 }
 
 .brand-caption {
   font-size: 12px;
-  letter-spacing: 0;
   font-weight: 500;
   color: var(--muted);
   border-left: 1px solid var(--line);
-  margin-left: 10px;
-  padding-left: 22px;
-}
-
-.brand-mark {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  height: 30px;
-}
-
-.brand-mark i {
-  width: 7px;
-  height: 7px;
-  background: var(--accent);
-  border-radius: 50%;
-}
-
-.brand-mark i:nth-child(2) {
-  opacity: .5;
-  transform: translateY(7px);
-}
-
-.brand-mark i:nth-child(3) {
-  opacity: .25;
-  transform: translateY(-5px);
+  padding-left: 20px;
 }
 
 nav {

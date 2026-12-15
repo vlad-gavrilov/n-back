@@ -75,11 +75,6 @@
     --field-side: min(100%,var(--compact-field-height));
   }
 
-  .wordmark {
-    font-size: 25px;
-    gap: 9px;
-  }
-
   .theme-toggle {
     width: 44px;
     height: 44px;
@@ -122,6 +117,12 @@
   }
 }
 
+@media (width < 455px) {
+  .wordmark svg {
+    height: 19px;
+  }
+}
+
 @media (max-width:370px) {
   .app-shell[data-compact] {
     --gutter: 16px;
@@ -130,19 +131,6 @@
   dialog:has(> .session-settings) {
     max-width: none;
     padding-inline: 12px;
-  }
-
-  .wordmark {
-    font-size: 22px;
-  }
-
-  .brand-mark {
-    gap: 2px;
-  }
-
-  .brand-mark i {
-    width: 5px;
-    height: 5px;
   }
 
   .example-sequence {
