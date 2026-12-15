@@ -1,5 +1,34 @@
 import { expect, test } from './fixtures'
 
+for (const [width, height] of [[800, 600], [864, 700], [768, 640], [600, 620]]) {
+  test(`compact preview keeps the full start button in view at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.addInitScript(() => localStorage.setItem('nback-locale', 'ru'))
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    await expect(page.getByRole('button', { name: 'Начать раунд' })).toBeInViewport({ ratio: 1 })
+    const root = page.locator('html')
+    expect(await root.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
+  })
+}
+
+test('short desktop shows field and sound controls together without scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 641 })
+  await page.addInitScript(() => localStorage.setItem('nback-locale', 'ru'))
+  await page.goto('/')
+  const settings = page.locator('aside.settings')
+  await settings.getByRole('button', { name: 'Аудио', exact: true }).click()
+  await page.evaluate(() => document.fonts.ready)
+  for (const control of [
+    settings.getByRole('combobox', { name: 'Размер поля' }),
+    settings.getByRole('button', { name: 'Проверить звук' }),
+    settings.getByRole('button', { name: 'Послушать буквы' }),
+    page.getByRole('button', { name: 'Начать раунд' }),
+    page.getByRole('contentinfo'),
+  ]) await expect(control).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(641)
+})
+
 for (const width of [865, 320]) {
   for (const locale of ['ru', 'en']) {
     test(`settings controls align and fit in ${locale} at ${width}px`, async ({ page }) => {
@@ -162,6 +191,8 @@ test('switching from Dual to Audio at the bottom of the desktop page preserves t
   const audio = channels.getByRole('button', { name: 'Аудио' })
   const visual = channels.getByRole('button', { name: 'Визуальный' })
   await audio.click()
+  // The collapsed short desktop panel fits the viewport. Expand practice to scroll.
+  await page.getByRole('button', { name: 'Близкие повторы', exact: true }).click()
   await page.evaluate(async () => {
     await document.fonts.ready
     window.scrollTo(0, document.documentElement.scrollHeight)

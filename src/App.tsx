@@ -36,10 +36,16 @@ export default function App() {
   const { config, view, audio } = state
   const compact = useSyncExternalStore(subscribeToLayout, compactSettings)
   const heading = useRef<HTMLHeadingElement>(null)
+  const audioAlert = useRef<HTMLDivElement>(null)
   const practiceOrigin = useRef<Dialog | null>(null)
   const active = isSessionActive(view.phase)
   const locked = active || audioLocksControls(audio)
   useEffect(installFocusModality, [])
+
+  useEffect(() => {
+    // Reveal a new failure wherever it landed, without scrolling when an old alert moves.
+    if (audio.phase === 'error') audioAlert.current?.scrollIntoView({ block: 'nearest' })
+  }, [audio])
 
   function openDialog(kind: Dialog['kind'], opener: HTMLButtonElement) {
     // Capture the page before moving audio feedback into settings shortens the results.
@@ -70,7 +76,7 @@ export default function App() {
   }
 
   const isLetterFeedback = audio.phase !== 'idle' && audio.purpose === 'sample'
-  const feedback = (!isLetterFeedback || letterFeedbackVisible) && <AudioFeedback audio={audio} t={t} onRetry={retryAudio}
+  const feedback = (!isLetterFeedback || letterFeedbackVisible) && <AudioFeedback audio={audio} alertRef={audioAlert} t={t} onRetry={retryAudio}
     onUseVisual={state.practice ? undefined : () => controller.configure({ ...config, mode: 'visual' })} />
   const testFeedback = audio.phase !== 'idle' && audio.purpose !== 'session'
   const feedbackInSidebar = dialog?.kind !== 'settings' && testFeedback && !compact

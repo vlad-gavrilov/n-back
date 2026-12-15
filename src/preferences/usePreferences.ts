@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { dictionaries, initialLocale, saveLocale } from '../i18n'
-import { readPreference, writePreference } from './storage'
+import { writePreference } from './storage'
 
 type Theme = 'light' | 'dark'
 
 function initialTheme(): Theme {
-  const saved = readPreference('nback-theme')
-  if (saved === 'light' || saved === 'dark') return saved
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  // Start with the theme already applied by index.html.
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }
 
 export function usePreferences() {

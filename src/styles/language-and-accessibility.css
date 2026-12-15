@@ -21,6 +21,8 @@
 .language-switch button[aria-pressed=true] {
   background: var(--accent-soft);
   color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .dialog-header h2 {

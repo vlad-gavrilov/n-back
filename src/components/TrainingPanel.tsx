@@ -45,13 +45,6 @@ export function TrainingPanel({ state, controller, headingRef, openSettings, onR
     if (view.phase === 'interrupted') interruptionHeading.current?.focus()
   }, [view.phase])
 
-  useEffect(() => {
-    // A failed Continue can leave the alert above the viewport. Only scroll for a new failure.
-    if (audio.phase === 'error' && audio.purpose === 'session') {
-      panel.current?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' })
-    }
-  }, [audio])
-
   const back = <button className="secondary-button" onClick={onReturn}>{t.backToSession}</button>
   const start = practice ? controller.repeatPractice : controller.start
   const switchAction = !practice && config.mode !== 'visual' && (

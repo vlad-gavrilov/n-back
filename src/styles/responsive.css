@@ -2,6 +2,8 @@
 
 .app-shell[data-compact] {
   --gutter: 24px;
+  --topbar-height: clamp(56px,8svh,76px);
+  --preview-padding: 20px;
   padding-inline: max(var(--gutter),env(safe-area-inset-left)) max(var(--gutter),env(safe-area-inset-right));
 }
 
@@ -16,13 +18,12 @@
 }
 
 [data-compact] .topbar {
-  height: clamp(56px,8svh,76px);
   gap: 10px;
 }
 
 [data-compact] .workspace {
   display: block;
-  padding-block: 20px 28px;
+  padding-block: var(--preview-padding) 28px;
 }
 
 [data-compact] .training {
@@ -37,6 +38,13 @@
 [data-compact] .training[data-field-layout] {
   --field-side: min(600px,75vw,var(--compact-field-height));
   --field-margin: 3%;
+}
+
+/* Before the countdown the top bar stays visible and the start button needs 44px.
+   Keep its label and the heading wide enough even when the square is small. */
+[data-compact]:not([data-round-active]) .training[data-field-layout] {
+  --compact-field-height: calc(100svh - var(--topbar-height) - var(--preview-padding) - var(--toolbar-height) - 2 * var(--round-gap) - 44px - var(--round-padding-bottom));
+  min-width: min(100%,300px);
 }
 
 [data-compact] .training-heading {

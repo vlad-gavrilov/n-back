@@ -145,6 +145,31 @@ async function releaseResume(page: Page) {
   await page.evaluate(() => { (window as unknown as TestAudioWindow).__releaseAudioResume?.() })
 }
 
+test('a letter timeout after closing settings reveals recovery above scrolled Dual results', async ({ page }) => {
+  await startRound(page, 'dual')
+  await page.clock.runFor(60000)
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  const adjust = page.getByRole('button', { name: 'Adjust session' })
+  await adjust.click()
+  await delayResume(page)
+  try {
+    const settings = page.getByRole('dialog')
+    await settings.getByRole('button', { name: 'Hear the letters' }).click()
+    await settings.getByRole('button', { name: 'Play letter B' }).click()
+    await expect(settings.getByText('Loading B…')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(adjust).toBeFocused()
+    await page.clock.runFor(8000)
+    const alert = page.getByRole('alert')
+    await expect(alert).toContainText('Letter B. Sound loading timed out')
+    await expect(alert).toBeInViewport({ ratio: 1 })
+    await expect(alert.getByRole('button', { name: 'Try again' })).toBeInViewport({ ratio: 1 })
+  } finally {
+    await releaseResume(page)
+  }
+})
+
 test('Start fresh changes its label only while preparing a new round', async ({ page }) => {
   await startRound(page, 'dual')
   await page.getByRole('button', { name: 'Stop round' }).click()

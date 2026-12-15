@@ -1,5 +1,21 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/><meta name="theme-color" content="#F5F6F8"/><meta name="description" content="Practice visual, auditory and dual N-back. A focused, configurable working-memory exercise."/><link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico"/>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#F5F6F8"/>
+<script>
+  // Pick the palette before the first paint, even while the app bundle is loading.
+  {
+    let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    try {
+      const saved = localStorage.getItem('nback-theme')
+      if (saved === 'dark' || saved === 'light') theme = saved
+    } catch {
+      // Storage is unavailable. Keep the system preference.
+    }
+    document.documentElement.dataset.theme = theme
+    if (theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#151820'
+  }
+</script>
+<meta name="description" content="Practice visual, auditory and dual N-back. A focused, configurable working-memory exercise."/><link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"/>
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png"/>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"/>
